@@ -87,10 +87,14 @@ order is unsigned UTF-8 byte order. Use `canonicalizeResources: true` only when 
 whose source order is arbitrary. The verifier compares exact canonical bytes and exact resource
 sets. It applies the active window and trusted-key snapshot age from independent host inputs.
 
-The example places the signed record and independently supplied verification context side by side.
-In an integration, derive that context from the operation the host will execute and its enrolled
-keys and roles. The host operation policy decides whether to require approval and which approver
-roles qualify. See the [verifier walkthrough](https://github.com/baselabs/bounded_authority_protocol_typescript#verifying-a-grant-before-issuing-it)
+This mechanics demo signs and verifies in one process. To treat a verified approval as the
+approver's assent, the host must independently enroll the approver's identity and key, isolate
+signing custody from the requesting application, and require the approver to confirm the exact
+request shown to them each time they sign. Bind that confirmation to the exact record bytes.
+
+Derive verification context from the operation the host will execute and its enrolled keys and
+roles. The host operation policy decides whether to require approval and which roles qualify.
+See the [verifier walkthrough](https://github.com/baselabs/bounded_authority_protocol_typescript/blob/17ce30c469dcc5f5924fefe3faf9fbf5e73441f2/README.md#verifying-a-grant-before-issuing-it)
 for the execution checks.
 
 <!-- readme-sample: run -->

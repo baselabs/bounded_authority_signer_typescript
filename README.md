@@ -176,7 +176,7 @@ Every signer returns `{ ok: true, value }` or `{ ok: false, error }`; check `ok`
 ## Documentation
 
 To check a grant against independently prepared context before issuing it, see
-[Verifying a grant before issuing it](https://github.com/baselabs/bounded_authority_protocol_typescript#verifying-a-grant-before-issuing-it).
+[Verifying a grant before issuing it](https://github.com/baselabs/bounded_authority_protocol_typescript/blob/17ce30c469dcc5f5924fefe3faf9fbf5e73441f2/README.md#verifying-a-grant-before-issuing-it).
 
 1. [Quickstart](docs/guides/getting-started.md)
 2. [Concepts and trust boundaries](docs/guides/concepts.md)

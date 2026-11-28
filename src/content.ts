@@ -2,9 +2,9 @@ import {
   actionApproval, boundsMaximum, boundsNew, contentAssertion, contentAssertionEs256,
   type Bounds,
 } from "@bounded-authority-protocol/verifier";
-import { normalizeLowS, p256Key } from "./es256.js";
+import { es256Verifies, normalizeLowS, p256Key } from "./es256.js";
 import { ed25519Key, emitter, err, ok, ownValue, type SignerResult } from "./handle.js";
-import { signingInputMessage, signViaHandle } from "./sign.js";
+import { signatureVerifies, signingInputMessage, signViaHandle } from "./sign.js";
 
 /** Atomic public identity of an immutable key version in caller-owned custody. */
 export interface SigningKeySnapshot {
@@ -137,7 +137,8 @@ async function produce(
   if (!signingInput.ok) return err("producer_error");
 
   const custodySnapshot = Object.freeze({ ...key, publicKey: new Uint8Array(key.publicKey) });
-  const raw = await signViaHandle(message => backend.sign(custodySnapshot, message), signingInputMessage(signingInput.value));
+  const message = signingInputMessage(signingInput.value);
+  const raw = await signViaHandle(bytes => backend.sign(custodySnapshot, bytes), message);
   if (raw === undefined) return err("signing_failed");
   let signature: Uint8Array;
   try {
@@ -145,6 +146,9 @@ async function produce(
   } catch {
     return err("signing_failed");
   }
+  const signatureIsValid = suite === "es256" ? es256Verifies : signatureVerifies;
+  if (!signatureIsValid(message, signature, key.publicKey)) return err("signing_failed");
+
   const compact = profile.assembleCompact(signingInput.value, signature, bounds);
   if (!compact.ok) return err("producer_error");
   const verified = profile.verifyAssertion(compact.value, {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -44,8 +44,10 @@ function install() {
   const source = pin(root);
   if (!source) return;
   assert.equal(process.env.GITHUB_ACTIONS, "true", "build the pinned verifier in CI");
-  const checkout = join(root, "node_modules/.bap-verifier-candidate");
-  mkdirSync(checkout);
+  const runnerTemp = process.env.RUNNER_TEMP;
+  assert.ok(runnerTemp, "GitHub runner temporary directory is required");
+  // TypeScript only remaps package import outputs to source outside node_modules.
+  const checkout = mkdtempSync(join(realpathSync(runnerTemp), "bap-verifier-candidate-"));
   try {
     run(checkout, "git", "init", "--quiet");
     run(checkout, "git", "fetch", "--quiet", "--depth=1", repository, source.candidate);

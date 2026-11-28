@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash, sign } from "node:crypto";
+import { createHash, createPublicKey, sign, verify } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -38,6 +38,7 @@ const vectors = JSON.parse(readFileSync(new URL("./fixtures/content-signing.json
 const unb64 = (value: string) => new Uint8Array(Buffer.from(value, "base64url"));
 const ascii = (value: string) => new Uint8Array(Buffer.from(value, "ascii"));
 const text = (value: Uint8Array) => Buffer.from(value).toString("ascii");
+const b64 = (value: Uint8Array) => Buffer.from(value).toString("base64url");
 const hex = (value: Uint8Array) => Buffer.from(value).toString("hex");
 const integer = (value: Uint8Array) => BigInt(`0x${hex(value)}`);
 const keyId = "approver-key";
@@ -97,6 +98,46 @@ function expected(input: ContentAssertionInput, key: Uint8Array) {
   };
 }
 
+function assertIndependentAssertion(
+  compact: Uint8Array,
+  input: ContentAssertionInput,
+  publicKey: Uint8Array,
+  suite: verifier.actionApproval.Suite,
+): void {
+  const wire = text(compact);
+  assert.deepEqual(ascii(wire), compact);
+  const parts = wire.split(".");
+  assert.equal(parts.length, 3);
+  const [header, payload, signature] = parts as [string, string, string];
+  const decode = (segment: string) => {
+    const bytes = Buffer.from(segment, "base64url");
+    assert.equal(bytes.toString("base64url"), segment);
+    return bytes;
+  };
+  const es256 = suite === "es256";
+  assert.deepEqual(JSON.parse(decode(header).toString("utf8")), {
+    alg: es256 ? "ES256" : "EdDSA", kid: keyId,
+    typ: es256 ? "ba+content-assertion-es256" : "ba+content-assertion",
+  });
+  assert.deepEqual(JSON.parse(decode(payload).toString("utf8")), {
+    v: 1, jti: input.jti, iss: input.iss, aud: input.aud, sub: input.sub, profile: input.profile,
+    profile_digest: b64(input.profileDigest), content_digest: b64(input.contentDigest),
+    gen: input.gen, prev: b64(input.prev), iat: input.iat, nbf: input.nbf, exp: input.exp,
+  });
+  const key = createPublicKey({
+    format: "jwk",
+    key: es256
+      ? { kty: "EC", crv: "P-256", x: b64(publicKey.subarray(1, 33)), y: b64(publicKey.subarray(33)) }
+      : { kty: "OKP", crv: "Ed25519", x: b64(publicKey) },
+  });
+  const message = ascii(`${header}.${payload}`);
+  const rawSignature = decode(signature);
+  assert.equal(rawSignature.length, 64);
+  assert.ok(es256
+    ? verify("sha256", message, { key, dsaEncoding: "ieee-p1363" }, rawSignature)
+    : verify(null, message, key, rawSignature));
+}
+
 function approvalContext(suite: verifier.actionApproval.Suite, key: Uint8Array): verifier.actionApproval.ApprovalContext {
   return {
     trustDomain: "release-domain", audience: "executor", requestId: "request",
@@ -144,6 +185,7 @@ for (const suite of ["eddsa", "es256"] as const) {
     assert.deepEqual(keys.commands, [{ keyVersion: "first", message }]);
     assert.equal(keys.resolutions(), 1);
     assert.equal(withoutSignature(text(result.contentAssertion)), message);
+    assertIndependentAssertion(result.contentAssertion, input, keys.key, suite);
     assert.ok(api.profile.verifyAssertion(result.contentAssertion, expected(input, keys.key)).ok);
     const foreignFixture = approvalVector(suite === "es256" ? "eddsa" : "es256");
     assert.equal(api.profile.decodeAssertion(ascii(foreignFixture.compact), bounds).ok, false);
@@ -179,6 +221,19 @@ for (const suite of ["eddsa", "es256"] as const) {
     const keys = custody(suite);
     const approval = take(await api.approval({ ...issued, record: vector.record }, keys.backend));
     const context = approvalContext(suite, keys.key);
+    // The fixed field order here is lexicographic. This fixture uses only scalar strings,
+    // an already ordered resource set and the version integer.
+    const canonicalRecord = new Uint8Array(Buffer.from(JSON.stringify({
+      action: context.action, approver_role: "reviewer", request_id: context.requestId,
+      resources: context.resources, revision_digest: b64(context.revisionDigest), subject: context.subject, v: 1,
+    }), "utf8"));
+    assert.deepEqual(approval.record, canonicalRecord);
+    const contentDigest = new Uint8Array(createHash("sha256").update("BAP1-CONTENT\0").update(canonicalRecord).digest());
+    assertIndependentAssertion(approval.contentAssertion, {
+      ...issued, sub: context.requestId, profile: "bap-action-approval/1",
+      profileDigest: unb64("fkT3MhfNJQN4OezCWDfehKrTZzYmubElyUyX6ZZ_oes"),
+      contentDigest, gen: 1, prev: new Uint8Array(32),
+    }, keys.key, suite);
     assert.deepEqual(approval.record, vector.bytes);
     assert.equal(withoutSignature(text(approval.contentAssertion)), withoutSignature(vector.compact));
     assert.deepEqual(keys.commands, [{ keyVersion: "first", message: withoutSignature(vector.compact) }]);
@@ -224,6 +279,7 @@ for (const suite of ["eddsa", "es256"] as const) {
       (_snapshot: SigningKeySnapshot, message: Uint8Array) => keys.signature("second", message),
       async () => { throw new Error("backend failure"); },
       () => new Uint8Array(63),
+      () => new Uint8Array(64),
     ]) {
       const snapshot = { suite, keyVersion: "first", keyId, publicKey: keys.key, approverRole: "reviewer" };
       const backend = { resolve: () => snapshot, sign: callback };
@@ -405,7 +461,7 @@ test("candidate corpus excerpts match the indexed reference", () => {
   }
 });
 
-test("mutations: wrong-key refusal, forced high-S and approver role gates are red-capable", async () => {
+test("mutations: backend error classification, forced high-S and approver role gates are red-capable", async () => {
   mkdirSync(join(root, "node_modules/.cache"), { recursive: true });
   const dir = mkdtempSync(join(root, "node_modules/.cache/bap-content-mutant-"));
   try {
@@ -416,21 +472,22 @@ test("mutations: wrong-key refusal, forced high-S and approver role gates are re
     const vector = approvalVector("es256");
     const input = contentInput(vector.compact, "es256");
     const approval: ActionApprovalInput = { ...issued, record: vector.record };
-    const keys = custody("es256");
-    const wrongKey: SigningBackend = {
-      resolve: () => ({ suite: "es256", keyVersion: "first", keyId, publicKey: keys.key }),
-      sign: (_snapshot, message) => keys.signature("second", message),
+    const eddsa = approvalVector("eddsa");
+    const zeroSignature: SigningBackend = {
+      resolve: () => ({ suite: "eddsa", keyVersion: "first", keyId, publicKey: eddsa.key, approverRole: "reviewer" }),
+      sign: () => new Uint8Array(64),
     };
     const wrongRole = () => custody("es256", "other-role").backend;
-    const verifyWrongKey = async (api: typeof import("../src/index.js")) =>
-      assert.deepEqual(await api.signEs256ContentAssertion(input, wrongKey), { ok: false, error: "signing_failed" });
+    const requireSigningError = async (api: typeof import("../src/index.js")) =>
+      assert.deepEqual(await api.signActionApproval({ ...issued, record: eddsa.record }, zeroSignature),
+        { ok: false, error: "signing_failed" });
     const requireLowS = async (api: typeof import("../src/index.js")) =>
       assert.ok((await api.signEs256ContentAssertion(input, custody("es256").backend)).ok, "normalize a valid high-S signature");
     const requireRole = async (api: typeof import("../src/index.js")) =>
       assert.deepEqual(await api.signEs256ActionApproval(approval, wrongRole()), { ok: false, error: "invalid_key_handle" });
     const current = await import("../src/index.js");
     for (const [before, after, witness] of [
-      ['return verified.ok ? ok({ contentAssertion: compact.value }) : err("signing_failed");', 'return ok({ contentAssertion: compact.value });', verifyWrongKey],
+      ['if (!signatureIsValid(message, signature, key.publicKey)) return err("signing_failed");', "", requireSigningError],
       ['suite === "es256" ? normalizeLowS(raw) : raw', "raw", requireLowS],
       ['(approverRole !== undefined && role !== approverRole)', "false", requireRole],
     ] as const) {
