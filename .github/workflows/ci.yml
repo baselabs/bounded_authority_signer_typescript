@@ -71,6 +71,8 @@ jobs:
 
       - name: Install (frozen lockfile)
         run: pnpm install --frozen-lockfile
+      - name: Install the pinned verifier for candidate checks
+        run: node tools/verifier-candidate.mjs
 
       - name: Published dependency documentation checks (fail closed)
         run: pnpm test:network
@@ -171,6 +173,8 @@ jobs:
 
       - name: Install (frozen lockfile)
         run: pnpm install --frozen-lockfile
+      - name: Install the pinned verifier for candidate checks
+        run: node tools/verifier-candidate.mjs
 
       - name: Sign-then-verify lane
         env:
@@ -234,6 +238,8 @@ jobs:
 
       - name: Install (frozen lockfile)
         run: pnpm install --frozen-lockfile
+      - name: Install the pinned verifier for candidate checks
+        run: node tools/verifier-candidate.mjs
 
       - name: Packed tarball and every Node documentation journey (packed candidate; builds first)
         run: pnpm test:tarball
@@ -289,6 +295,8 @@ jobs:
 
       - name: Install (frozen lockfile)
         run: pnpm install --frozen-lockfile
+      - name: Install the pinned verifier for candidate checks
+        run: node tools/verifier-candidate.mjs
 
       - name: Refuse a different Playwright version
         run: |
@@ -433,6 +441,8 @@ jobs:
 
       - name: Install (frozen lockfile)
         run: pnpm install --frozen-lockfile
+      - name: Install the pinned verifier for candidate checks
+        run: node tools/verifier-candidate.mjs
 
       - name: Build and check the complete site from this commit
         run: pnpm site --source=commit
@@ -447,6 +457,8 @@ jobs:
           persist-credentials: false
       - name: Install exact notebook toolchain and frozen dependencies
         uses: ./.github/actions/notebook-tools
+      - name: Install the pinned verifier for candidate checks
+        run: node tools/verifier-candidate.mjs
       - name: Test local identifier hooks
         run: |
           command -v git >/dev/null
@@ -480,6 +492,8 @@ jobs:
         env:
           TOOLCHAIN_PYTHON_VERSION: ${{ steps.pins.outputs.python }}
         run: scripts/toolchain.sh --installed "python=$TOOLCHAIN_PYTHON_VERSION"
+      - name: Refuse a verifier candidate source pin
+        run: test ! -e VERIFIER_SOURCE && test ! -L VERIFIER_SOURCE
       - name: Require every qualification job to succeed
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}

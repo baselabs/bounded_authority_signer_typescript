@@ -17,9 +17,9 @@
 // missed or broken normalization fails closed as signing_failed instead of
 // emitting a malleable signature.
 import { es256VerifyStrict, type Bounds } from "@bounded-authority-protocol/verifier";
-import { assembleCompact, RAW_SIGNATURE_BYTES, type V3SigningInput } from "./v3.js";
-import { err, ok, type SignerResult } from "./handle.js";
-import { signViaHandle } from "./sign.js";
+import { assembleCompact, isOnCurveP256, RAW_SIGNATURE_BYTES, type V3SigningInput } from "./v3.js";
+import { err, ok, type KeyCheck, type SignerResult } from "./handle.js";
+import { signingInputMessage, signViaHandle } from "./sign.js";
 
 // The P-256 group order n (SEC 2) and the low-S ceiling (n−1)/2 (n is odd).
 export const P256_ORDER = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
@@ -77,20 +77,8 @@ export function es256Verifies(message: Uint8Array, signature: Uint8Array, public
   }
 }
 
-// The ASCII "protected.payload" pre-signature message (RFC 7515, the exact
-// JWS signing input).
-function signingInputMessage(input: V3SigningInput): Uint8Array {
-  const parts = [input.protectedSegment, input.payloadSegment];
-  const len = parts.reduce((n, p) => n + p.length + 1, 0);
-  const out = new Uint8Array(len - 1);
-  let i = 0;
-  for (const [idx, p] of parts.entries()) {
-    out.set(p, i);
-    i += p.length;
-    if (idx === 0) out[i++] = 46; // "."
-  }
-  return out;
-}
+export const p256Key: KeyCheck = (key) =>
+  key.length === 65 && key[0] === 0x04 && isOnCurveP256(key.subarray(1, 33), key.subarray(33));
 
 /**
  * The v3 shared signing tail: sign → normalize to low-S → strict verify

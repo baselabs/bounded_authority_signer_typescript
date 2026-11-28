@@ -129,12 +129,17 @@ def check(local: bool) -> None:
         (scratch / "npmrc").write_text("registry=" + REGISTRY + "\n")
         (scratch / "global-npmrc").write_text("")
         run(toolchain, "--installed", f"nodejs={pins['nodejs']}", cwd=scratch, env=env)
-        artifact = None
+        candidate_archives = {}
         if local:
             packed = json.loads(run("node", str(ROOT / "tools/pack.mjs"), "--out",
                                     str(scratch / "packed"), cwd=ROOT, env=env))
             artifact = Path(packed["file"])
             require(hashlib.sha256(artifact.read_bytes()).hexdigest() == packed["sha256"], "packer digest differs")
+            candidate_archives[package["name"]] = artifact
+            verifier = run("node", str(ROOT / "tools/verifier-candidate.mjs"), "--pack",
+                           str(scratch / "verifier"), cwd=ROOT, env=env).strip()
+            if verifier:
+                candidate_archives["@bounded-authority-protocol/verifier"] = Path(verifier)
         # Deno's own kernelspec, written where only this run's kernel manager looks: `deno jupyter
         # --install` ignores JUPYTER_DATA_DIR, would write into the home directory and refuses an
         # existing kernel.
@@ -149,8 +154,7 @@ def check(local: bool) -> None:
             consumer = scratch / Path(name).stem
             consumer.mkdir()
             dependencies = dict(packages)
-            if local:
-                dependencies[package["name"]] = artifact.as_uri()
+            dependencies.update({name: path.as_uri() for name, path in candidate_archives.items()})
             (consumer / "package.json").write_text(json.dumps({"private": True, "type": "module", "dependencies": dependencies}))
             (consumer / "deno.json").write_text('{"nodeModulesDir":"manual","lock":false}\n')
             run("npm", "install", "--ignore-scripts", "--no-audit", "--no-fund",
@@ -162,9 +166,9 @@ def check(local: bool) -> None:
                 metadata = json.loads((installed / "package.json").read_text())
                 require((metadata["name"], metadata["version"]) == (dependency, version), "installed identity mismatch")
                 locked = lock["node_modules/" + dependency]
-                if local and dependency == package["name"]:
+                if dependency in candidate_archives:
                     require(locked["resolved"].startswith("file:"), "candidate resolved outside packed archive")
-                    archive = artifact.read_bytes()
+                    archive = candidate_archives[dependency].read_bytes()
                 else:
                     published = json.loads(run("npm", "view", dependency + "@" + version, "--json",
                                                "--registry=" + REGISTRY, cwd=consumer, env=env))

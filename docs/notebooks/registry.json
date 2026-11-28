@@ -26,6 +26,10 @@
     {
       "file": "anchors-and-transitions.ipynb",
       "title": "Anchors and key transitions"
+    },
+    {
+      "file": "content-signing.ipynb",
+      "title": "Content assertions and action approvals"
     }
   ]
 }

@@ -39,3 +39,9 @@ console.log("success: start,stop; refusal: start,error; throwing listener ignore
 ```text
 success: start,stop; refusal: start,error; throwing listener ignored
 ```
+
+## Content signing events
+
+`ContentSignOpts` and `ApprovalSignOpts` expose the same lifecycle phases. Their kinds are
+`content_assertion`, `content_assertion_es256`, `action_approval` and `action_approval_es256`.
+A successful stop follows compact self-verification. The event carries only its kind and phase.

@@ -39,6 +39,8 @@ import {
   signReport, signLocalLoopbackReport, signAnchor, signGrant, signKeyTransition,
   signV2Report, signV2Anchor, signV2Grant, signV2KeyTransition,
   signV3Report, signV3Anchor, signV3Grant, signV3KeyTransition,
+  signContentAssertion, signEs256ContentAssertion, signActionApproval, signEs256ActionApproval,
+  type SigningBackend, type ContentAssertionInput, type ActionApprovalInput,
   type KeyHandle, type Es256KeyHandle, type SignerResult, type Envelope, type ReportInput, type GrantInput,
   type V2GrantInput, type V2SelectorInput, type V3GrantInput, type SignerErrorCode,
   ed25519KeyHandle, es256KeyHandle, type WebCryptoKeyLike, type WebCryptoKeyPairLike, type WebCryptoHandleOptions,
@@ -50,6 +52,12 @@ export async function uses(r: ReportInput, g: GrantInput, g2: V2GrantInput, g3: 
   const a: SignerResult<Envelope> = await signReport(r, handle);
   await Promise.all([signLocalLoopbackReport(r, handle), signGrant(g, handle), signV2Grant(g2, handle), signV3Grant(g3, ecHandle), signV2Report(r, handle), signV3Report(r, ecHandle)]);
   return a.ok ? a.value : a.error;
+}
+export async function content(input: ContentAssertionInput, approval: ActionApprovalInput, backend: SigningBackend) {
+  return Promise.all([
+    signContentAssertion(input, backend), signEs256ContentAssertion(input, backend),
+    signActionApproval(approval, backend), signEs256ActionApproval(approval, backend),
+  ]);
 }
 export const all = [signAnchor, signKeyTransition, signV2Anchor, signV2KeyTransition, signV3Anchor, signV3KeyTransition, lte] as const;
 // The key-handle factories take a structural pair: no DOM or Node global type is needed to call them.
@@ -65,8 +73,8 @@ export async function keyHandles(pair: WebCryptoKeyPairLike, key: WebCryptoKeyLi
 const CONSUMER_JS = `
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { p256 } from "@noble/curves/nist.js";
-import { BACKEND_ID, checkEnvelope, thumbprint, base64urlEncode, utf8Str, v2, v3 } from "${VERIFIER}";
-import { ed25519KeyHandle, es256KeyHandle, signGrant, signReport, signV2Grant, signV2Report, signV3Grant, signV3Report } from "${NAME}";
+import { BACKEND_ID, actionApproval, boundsMaximum, checkEnvelope, thumbprint, base64urlEncode, utf8Str, v2, v3 } from "${VERIFIER}";
+import { ed25519KeyHandle, es256KeyHandle, signActionApproval, signEs256ActionApproval, signGrant, signReport, signV2Grant, signV2Report, signV3Grant, signV3Report } from "${NAME}";
 const b64 = (b) => utf8Str(base64urlEncode(b));
 const edHandle = (role) => {
   const { secretKey, publicKey } = ed25519.keygen();
@@ -118,6 +126,38 @@ const out = { backend: BACKEND_ID };
   out.webcrypto = e.ok && checkEnvelope(e.value.grant, e.value.proof, expected(await raw(edIss))).ok &&
     e3.ok && v3.checkEnvelope(e3.value.grant, e3.value.proof, expected(await raw(ecIssPair))).ok &&
     !extractable.ok && extractable.error === "invalid_key_handle"; }
+for (const [suite, createKey, produce, verify] of [
+  ["eddsa", edHandle, signActionApproval, actionApproval.verifyEddsa],
+  ["es256", ecHandle, signEs256ActionApproval, actionApproval.verifyEs256],
+]) {
+  const { publicKey, handle } = createKey("reviewer");
+  const backend = {
+    resolve: () => ({ suite, keyVersion: "key-v1", keyId: "reviewer-key", publicKey, approverRole: "reviewer" }),
+    sign: (key, message) => {
+      if (key.keyVersion !== "key-v1") throw new Error("unexpected key version");
+      return handle.sign(message);
+    },
+  };
+  const revisionDigest = new Uint8Array(32).fill(4);
+  const record = {
+    requestId: "maintenance-1", revisionDigest, subject: "ventilation", action: "inspect",
+    resources: ["filter-a", "filter-b"], approverRole: "reviewer",
+  };
+  const signed = await produce({ jti: "review-1", iss: "review-service", aud: "maintenance", iat: 10, nbf: 15, exp: 40, record }, backend);
+  const context = {
+    trustDomain: "laboratory", audience: "maintenance", requestId: "maintenance-1", revisionDigest,
+    subject: "ventilation", action: "inspect", resources: ["filter-a", "filter-b"], roles: ["reviewer"],
+    now: 20, maxStaleness: 5, maxLifetime: 30, bounds: boundsMaximum(), recordBounds: {},
+    snapshot: {
+      trustDomain: "laboratory", suite, provenance: "enrolled-keys", asOf: 15,
+      entries: [{
+        issuer: "review-service", roles: ["reviewer"],
+        key: { keyId: "reviewer-key", publicKey, validFrom: 10, validBefore: 40 },
+      }],
+    },
+  };
+  out[suite] = signed.ok && verify(signed.value.record, signed.value.contentAssertion, context).ok;
+}
 console.log(JSON.stringify(out));
 `;
 
@@ -215,10 +255,10 @@ for (const [label, args, want] of [
   ["deno", ["deno", "run", "--allow-read", "--allow-env", "main.mjs"], "portable"],
   ["bun", ["bun", "main.mjs"], "portable"],
 ] as const) {
-  test(`consumer runtime: ${label}: the verifier resolves the ${want} backend; v1, v2 and v3 sign then verify`, () => {
+  test(`consumer runtime: ${label}: the verifier resolves the ${want} backend; envelopes and approvals sign then verify`, () => {
     const [cmd, ...rest] = args;
     const out = JSON.parse(run(cmd, [...rest], consumer).trim()) as Record<string, unknown>;
-    assert.deepEqual(out, { backend: want, v1: true, v2: true, v3: true, webcrypto: true });
+    assert.deepEqual(out, { backend: want, v1: true, v2: true, v3: true, webcrypto: true, eddsa: true, es256: true });
   });
 }
 

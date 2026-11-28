@@ -14,5 +14,6 @@ The exact published npm imports and saved outputs are visible in each notebook o
 - [Key custody and handle refusals](key-custody.ipynb)
 - [Local loopback](local-loopback.ipynb)
 - [Anchors and key transitions](anchors-and-transitions.ipynb)
+- [Content assertions and action approvals](content-signing.ipynb)
 
 Maintainers: notebook checks are described in [Contributing](../../CONTRIBUTING.md).

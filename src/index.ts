@@ -46,3 +46,11 @@ export type {
 // whose private key is non-extractable.
 export { ed25519KeyHandle, es256KeyHandle } from "./webcrypto.js";
 export type { WebCryptoKeyLike, WebCryptoKeyPairLike, WebCryptoHandleOptions } from "./webcrypto.js";
+
+export {
+  signContentAssertion, signEs256ContentAssertion, signActionApproval, signEs256ActionApproval,
+} from "./content.js";
+export type {
+  ActionApprovalInput, ApprovalSignOpts, ContentAssertionInput, ContentSigningEvent, ContentSignOpts,
+  SignedActionApproval, SignedContentAssertion, SigningBackend, SigningKeySnapshot,
+} from "./content.js";

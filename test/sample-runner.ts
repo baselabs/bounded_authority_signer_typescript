@@ -10,6 +10,7 @@ import { transformSync } from "esbuild";
 import ts from "typescript";
 import { discover, type Sample } from "../tools/documentation.mjs";
 import { pack } from "../tools/pack.mjs";
+import { packCandidateVerifier } from "../tools/verifier-candidate.mjs";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const samples = discover(ROOT);
@@ -36,34 +37,49 @@ export function prepare(mode: Mode): Consumer {
     }
     const verifierName = "@bounded-authority-protocol/verifier";
     const verifierVersion = pkg.dependencies[verifierName]!.replace(/^[~^]/, "");
-    const verifierMetadata = JSON.parse(run("npm", ["view", `${verifierName}@${verifierVersion}`, "--json", "--registry=https://registry.npmjs.org"], directory)) as NonNullable<typeof metadata>;
-    assert.equal(verifierMetadata.name, verifierName); assert.equal(verifierMetadata.version, verifierVersion);
-    assert.ok(verifierMetadata.dist.tarball.startsWith("https://registry.npmjs.org/"));
+    const verifierArtifact = mode === "candidate" ? packCandidateVerifier(join(scratch, "verifier")) : undefined;
+    const verifierMetadata = verifierArtifact ? undefined : JSON.parse(run("npm", ["view", `${verifierName}@${verifierVersion}`, "--json", "--registry=https://registry.npmjs.org"], directory)) as NonNullable<typeof metadata>;
+    if (verifierMetadata) {
+      assert.equal(verifierMetadata.name, verifierName);
+      assert.equal(verifierMetadata.version, verifierVersion);
+      assert.ok(verifierMetadata.dist.tarball.startsWith("https://registry.npmjs.org/"));
+    }
     const artifact = mode === "candidate" ? process.env.BAP_TARBALL ?? pack(join(scratch, "packed")).file : undefined;
     const setups = samples.filter((s) => s.kind === "setup" && s.source === "README.md" && s.code.includes("npm init"));
     assert.equal(setups.length, 1, "one complete reader setup");
-    const candidateSpecifier = artifact ? "'" + artifact.replaceAll("'", "'\\''") + "'" : undefined;
-    const commands = candidateSpecifier ? setups[0]!.code.replaceAll(`${pkg.name}@${pkg.version}`, candidateSpecifier) : setups[0]!.code;
-    run("bash", ["-e", "-c", commands], directory);
+    const fileSpecifier = (path: string) => "'" + path.replaceAll("'", "'\\''") + "'";
+    const commandFor = (code: string) => {
+      if (artifact) code = code.replaceAll(`${pkg.name}@${pkg.version}`, fileSpecifier(artifact));
+      if (verifierArtifact) code = code.replaceAll(`${verifierName}@${verifierVersion}`, fileSpecifier(verifierArtifact));
+      return code;
+    };
+    const assertVerifier = (entry: { version: string; resolved?: string; integrity?: string }) => {
+      assert.equal(entry.version, verifierVersion);
+      if (verifierArtifact) {
+        assert.ok(entry.resolved?.startsWith("file:"), "use the pinned verifier archive");
+        assert.equal(entry.integrity, "sha512-" + createHash("sha512").update(readFileSync(verifierArtifact)).digest("base64"));
+      } else {
+        assert.equal(entry.resolved, verifierMetadata!.dist.tarball);
+        assert.equal(entry.integrity, verifierMetadata!.dist.integrity);
+      }
+    };
+    run("bash", ["-e", "-c", commandFor(setups[0]!.code)], directory);
     for (const [i, setup] of samples.filter((s) => s.kind === "setup" && s !== setups[0]).entries()) {
       const setupDirectory = join(scratch, `setup-${i}`); mkdirSync(setupDirectory);
-      const command = candidateSpecifier ? setup.code.replaceAll(`${pkg.name}@${pkg.version}`, candidateSpecifier) : setup.code;
-      run("bash", ["-e", "-c", command], setupDirectory);
+      run("bash", ["-e", "-c", commandFor(setup.code)], setupDirectory);
       const setupLock = JSON.parse(readFileSync(join(setupDirectory, "package-lock.json"), "utf8"));
       const setupEntry = setupLock.packages[`node_modules/${pkg.name}`];
       assert.equal(setupEntry.version, pkg.version, `${setup.source}: setup version`);
       assert.ok(mode === "candidate" ? setupEntry.resolved.startsWith("file:") : setupEntry.resolved === metadata!.dist.tarball,
         `${setup.source}: setup origin`);
+      assertVerifier(setupLock.packages[`node_modules/${verifierName}`]);
     }
     const lock = JSON.parse(readFileSync(join(directory, "package-lock.json"), "utf8")) as {
       packages: Record<string, { version: string; resolved?: string; integrity?: string }>;
     };
     const installed = JSON.parse(readFileSync(join(directory, "node_modules", pkg.name, "package.json"), "utf8")) as { name: string; version: string };
     assert.equal(installed.name, pkg.name); assert.equal(installed.version, pkg.version);
-    const verifier = lock.packages[`node_modules/${verifierName}`]!;
-    assert.equal(verifier.version, verifierVersion);
-    assert.equal(verifier.resolved, verifierMetadata.dist.tarball);
-    assert.equal(verifier.integrity, verifierMetadata.dist.integrity);
+    assertVerifier(lock.packages[`node_modules/${verifierName}`]!);
     const entry = lock.packages[`node_modules/${pkg.name}`]!;
     if (mode === "published") {
       // Version equality never chooses a local artifact. Registry tarball and integrity must agree.

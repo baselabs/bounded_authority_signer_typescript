@@ -71,7 +71,7 @@ export async function signAndAssemble(
 }
 
 // The ASCII "protected.payload" pre-signature message.
-function signingInputMessage(input: SigningInput): Uint8Array {
+export function signingInputMessage(input: Pick<SigningInput, "protectedSegment" | "payloadSegment">): Uint8Array {
   const parts = [input.protectedSegment, input.payloadSegment];
   const len = parts.reduce((n, p) => n + p.length + 1, 0);
   const out = new Uint8Array(len - 1);

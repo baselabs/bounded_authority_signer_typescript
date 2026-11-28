@@ -7,6 +7,9 @@ category: Package policies
 
 ## Unreleased
 
+- Sign Ed25519 and ES256 content assertions and action approvals through an atomic
+  custody snapshot. Verify each returned compact against the captured public key.
+
 - Update @types/node to 26.6.7, the newest release within its declared range.
 
 - Refuse to publish a package whose changelog is not stamped for its version.

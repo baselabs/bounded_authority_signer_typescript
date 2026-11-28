@@ -9,7 +9,8 @@ The signing side of the Bounded Authority Protocol, in TypeScript. An issuer use
 at named resources, within a time window. The holder (an agent, an app, a service) uses it to sign a **proof** that binds
 one request to that grant. A resource server checks the pair with
 [`@bounded-authority-protocol/verifier`](https://www.npmjs.com/package/@bounded-authority-protocol/verifier)
-and gets facts back. The same package signs boundary anchors and key transitions for audit chains.
+and gets facts back. The signer also produces boundary anchors, key transitions,
+and Ed25519 or ES256 [content assertions and action approvals](docs/guides/content-signing.md).
 
 You pass a **key handle**: an object whose `sign()` reaches your own key custody (a KMS, an HSM, a
 WebCrypto key, or an in-process key in tests). The private key never enters the library, and every
@@ -174,6 +175,9 @@ Every signer returns `{ ok: true, value }` or `{ ok: false, error }`; check `ok`
 
 ## Documentation
 
+To check a grant against independently prepared context before issuing it, see
+[Verifying a grant before issuing it](https://github.com/baselabs/bounded_authority_protocol_typescript#verifying-a-grant-before-issuing-it).
+
 1. [Quickstart](docs/guides/getting-started.md)
 2. [Concepts and trust boundaries](docs/guides/concepts.md)
 3. [API reference](docs/guides/api-overview.md)
@@ -197,6 +201,7 @@ Every signer returns `{ ok: true, value }` or `{ ok: false, error }`; check `ok`
 21. [Glossary](docs/guides/glossary.md)
 22. [Cheatsheet](docs/guides/cheatsheet.md)
 23. [How this package is tested](docs/guides/qualification.md)
+24. [Sign content assertions and action approvals](docs/guides/content-signing.md)
 
 ## Notebooks
 
@@ -214,6 +219,7 @@ Jupyter notebooks use the Deno kernel and exact published npm releases. See [lau
 - [Key custody and refusals](docs/notebooks/key-custody.ipynb)
 - [Local loopback](docs/notebooks/local-loopback.ipynb)
 - [Anchors and key transitions](docs/notebooks/anchors-and-transitions.ipynb)
+- [Content assertions and action approvals](docs/notebooks/content-signing.ipynb)
 
 ## Security
 

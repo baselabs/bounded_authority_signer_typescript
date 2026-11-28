@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,6 +52,11 @@ test("commit API uses committed files and its own TypeDoc without registry or ta
     execFileSync("git", ["-c", "advice.detachedHead=false", "checkout", "--quiet", "--detach", head], { cwd: checkout });
     mkdirSync(join(checkout, "node_modules"));
     symlinkSync(join(root, "node_modules/cross-spawn"), join(checkout, "node_modules/cross-spawn"), process.platform === "win32" ? "junction" : "dir");
+    if (existsSync(join(checkout, "VERIFIER_SOURCE"))) {
+      const verifier = "node_modules/@bounded-authority-protocol/verifier";
+      mkdirSync(join(checkout, "node_modules/@bounded-authority-protocol"));
+      symlinkSync(realpathSync(join(root, verifier)), join(checkout, verifier), "dir");
+    }
     assert.equal(existsSync(join(checkout, "node_modules/typedoc")), false, "the checkout must not supply TypeDoc");
     writeFileSync(join(checkout, "src/index.ts"), "/** Working tree only. */\nexport const uncommittedDocumentationProbe = 1;\n");
     writeFileSync(join(checkout, "src/untracked-probe.ts"), "/** Untracked only. */\nexport const untrackedDocumentationProbe = 1;\n");

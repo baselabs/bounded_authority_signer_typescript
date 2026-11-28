@@ -29,9 +29,13 @@ Every signer is `async (input, handle, opts?) => SignerResult<value>`.
 | `signV3Report` | `V3ReportInput` | `Es256KeyHandle` | `publicKey()` | `{ grant, proof }` |
 | `signV3Anchor` | `V3AnchorInput` | `Es256KeyHandle` | `keyIdentity()` | `{ anchor }` |
 | `signV3KeyTransition` | `V3TransitionInput` | `Es256KeyHandle` | `keyIdentity()` | `{ keyTransition }` |
+| `signContentAssertion` | `ContentAssertionInput` | `SigningBackend` | Ed25519 key snapshot | `{ contentAssertion }` |
+| `signEs256ContentAssertion` | `ContentAssertionInput` | `SigningBackend` | ES256 key snapshot | `{ contentAssertion }` |
+| `signActionApproval` | `ActionApprovalInput` | `SigningBackend` | Ed25519 key snapshot with approver role | `{ record, contentAssertion }` |
+| `signEs256ActionApproval` | `ActionApprovalInput` | `SigningBackend` | ES256 key snapshot with approver role | `{ record, contentAssertion }` |
 
-Every value field is a compact JWS as ASCII bytes (`Uint8Array`). A report signer's `grant` is the
-`grantCompact` you passed, unchanged.
+Compact JWS values use ASCII bytes (`Uint8Array`). An action approval's `record` is canonical
+UTF-8 JSON. A report signer's `grant` is the `grantCompact` you passed, unchanged.
 
 The package also exports the key-handle factories `ed25519KeyHandle` and `es256KeyHandle`
 (see [WebCrypto key handles](webcrypto.md)), and these types: `KeyHandle`,
@@ -120,3 +124,10 @@ non-negative integer), `chainHash` (32 bytes).
 
 The `kind` is `report`, `local_loopback_report`, `anchor`, `grant` or `key_transition` on v1, and
 the same names prefixed `v2_` or `v3_` on the other majors (there is no loopback form there).
+
+## Content assertions and action approvals
+
+Use `signContentAssertion` or `signEs256ContentAssertion` with a `SigningBackend` for an
+application-defined content profile. Use `signActionApproval` or `signEs256ActionApproval` for
+one exact request revision. The [content-signing guide](content-signing.md) covers custody, return
+values and the matching verifier entry points.

@@ -61,6 +61,10 @@ try {
   // Both sources run TypeDoc, its plugins and types from their own frozen dependency graph.
   // Documentation needs no dependency install scripts. Use the same pinned pnpm as CI.
   run("corepack", [released.packageManager, "install", "--frozen-lockfile", "--ignore-scripts"], release);
+  if (source === "commit" && existsSync(join(release, "VERIFIER_SOURCE"))) {
+    const { linkCandidateVerifier } = await import("./verifier-candidate.mjs");
+    linkCandidateVerifier(release, root);
+  }
   const typedoc = join(release, "node_modules/typedoc/bin/typedoc");
   assert.ok(existsSync(typedoc), `Source ${tag ?? commit}'s frozen install has no TypeDoc; refusing to use the checkout's copy`);
   const options = JSON.parse(readFileSync(join(root, "typedoc.json"), "utf8"));
