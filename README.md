@@ -46,7 +46,7 @@ An issuer role is a local handle property, not a credential. The resource select
 ## Install
 
 ```bash
-npm install @bounded-authority-protocol/signer@2.0.1 @bounded-authority-protocol/verifier@2.0.1
+npm install @bounded-authority-protocol/signer@2.0.1 @bounded-authority-protocol/verifier@2.1.0
 ```
 
 Node.js 22 or later; ESM. Install both packages whenever your code imports both.
@@ -62,7 +62,7 @@ module project (the examples use top-level `await`), install both packages, and 
 <!-- readme-sample: setup -->
 ```bash
 npm init -y && npm pkg set type=module
-npm install @bounded-authority-protocol/signer@2.0.1 @bounded-authority-protocol/verifier@2.0.1
+npm install @bounded-authority-protocol/signer@2.0.1 @bounded-authority-protocol/verifier@2.1.0
 npm install --save-dev tsx
 ```
 
@@ -176,7 +176,7 @@ Every signer returns `{ ok: true, value }` or `{ ok: false, error }`; check `ok`
 ## Documentation
 
 To check a grant against independently prepared context before issuing it, see
-[Verifying a grant before issuing it](https://github.com/baselabs/bounded_authority_protocol_typescript/blob/17ce30c469dcc5f5924fefe3faf9fbf5e73441f2/README.md#verifying-a-grant-before-issuing-it).
+[Verifying a grant before issuing it](https://github.com/baselabs/bounded_authority_protocol_typescript/blob/v2.1.0/README.md#verifying-a-grant-before-issuing-it).
 
 1. [Quickstart](docs/guides/getting-started.md)
 2. [Concepts and trust boundaries](docs/guides/concepts.md)

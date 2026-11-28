@@ -16,9 +16,6 @@ const { actionApproval, boundsMaximum, boundsNew, contentAssertion, contentAsser
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const vectors = JSON.parse(readFileSync(new URL("./fixtures/content-signing.json", import.meta.url), "utf8")) as {
-  protocolCommit: string;
-  approvalIndexSha256: string;
-  es256IndexSha256: string;
   es256Signing: { expected: { kind: string; message: string }; signature: string; compact: string };
   es256Assembly: { id: string; signature: string; expected: string }[];
   es256Separation: { id: string; foreign: string }[];
@@ -416,48 +413,6 @@ test("approval record corpus: canonical bytes, explicit set authoring and tighte
     const decoded = take(contentAssertion.decodeAssertion(output.contentAssertion, limits));
     assert.equal(decoded.sub, record.requestId, item.id);
     assert.ok(contentAssertion.verifyAssertion(output.contentAssertion, { ...expected(decoded, keys.key), bounds: limits }).ok);
-  }
-});
-
-test("candidate corpus excerpts match the indexed reference", () => {
-  const source = new URL("../VERIFIER_SOURCE", import.meta.url);
-  // Release qualification keeps the immutable public known answers without a Git dependency.
-  const candidate = (() => {
-    try { return readFileSync(source, "utf8"); }
-    catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined; throw error; }
-  })();
-  if (candidate === undefined) return;
-  assert.equal(JSON.parse(candidate).protocolCandidate, vectors.protocolCommit);
-  const corpus = join(root, "node_modules/@bounded-authority-protocol/verifier/conformance/priv/conformance");
-  for (const [family, indexSha256] of [
-    ["content-profiles/action-approval/v1", vectors.approvalIndexSha256],
-    ["attestation-profiles/content-assertion-es256/v1", vectors.es256IndexSha256],
-  ] as const) {
-    const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-    const directory = join(corpus, family);
-    const index = readFileSync(join(directory, "index.json"));
-    assert.equal(digest(index), indexSha256);
-    for (const file of JSON.parse(index.toString()).files as { path: string; sha256: string }[]) {
-      const bytes = readFileSync(join(directory, file.path));
-      assert.equal(digest(bytes), file.sha256);
-      if (file.path === "profile.json" && family.startsWith("attestation")) {
-        assert.deepEqual(JSON.parse(bytes.toString()).signing, vectors.es256Signing);
-      }
-      if (file.path === "assembly-cases.json") assert.deepEqual(JSON.parse(bytes.toString()), vectors.es256Assembly);
-      if (file.path === "separation-cases.json") {
-        const rows = JSON.parse(bytes.toString()) as typeof vectors.es256Separation;
-        assert.deepEqual(rows.map(({ id, foreign }) => ({ id, foreign })), vectors.es256Separation);
-      }
-      if (file.path === "record-cases.json") {
-        const rows = JSON.parse(bytes.toString()) as typeof vectors.records;
-        assert.deepEqual(rows.filter(row => vectors.records.some(item => item.id === row.id)), vectors.records);
-      }
-      if (file.path === "approval-cases.json") {
-        const rows = JSON.parse(bytes.toString()) as (typeof vectors.approvals[number] & { expected: unknown })[];
-        assert.deepEqual(rows.filter(row => vectors.approvals.some(item => item.id === row.id))
-          .map(({ id, record, compact, context }) => ({ id, record, compact, context })), vectors.approvals);
-      }
-    }
   }
 });
 

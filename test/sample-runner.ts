@@ -10,7 +10,6 @@ import { transformSync } from "esbuild";
 import ts from "typescript";
 import { discover, type Sample } from "../tools/documentation.mjs";
 import { pack } from "../tools/pack.mjs";
-import { packCandidateVerifier } from "../tools/verifier-candidate.mjs";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const samples = discover(ROOT);
@@ -37,31 +36,22 @@ export function prepare(mode: Mode): Consumer {
     }
     const verifierName = "@bounded-authority-protocol/verifier";
     const verifierVersion = pkg.dependencies[verifierName]!.replace(/^[~^]/, "");
-    const verifierArtifact = mode === "candidate" ? packCandidateVerifier(join(scratch, "verifier")) : undefined;
-    const verifierMetadata = verifierArtifact ? undefined : JSON.parse(run("npm", ["view", `${verifierName}@${verifierVersion}`, "--json", "--registry=https://registry.npmjs.org"], directory)) as NonNullable<typeof metadata>;
-    if (verifierMetadata) {
-      assert.equal(verifierMetadata.name, verifierName);
-      assert.equal(verifierMetadata.version, verifierVersion);
-      assert.ok(verifierMetadata.dist.tarball.startsWith("https://registry.npmjs.org/"));
-    }
+    const verifierMetadata = JSON.parse(run("npm", ["view", `${verifierName}@${verifierVersion}`, "--json", "--registry=https://registry.npmjs.org"], directory)) as NonNullable<typeof metadata>;
+    assert.equal(verifierMetadata.name, verifierName);
+    assert.equal(verifierMetadata.version, verifierVersion);
+    assert.ok(verifierMetadata.dist.tarball.startsWith("https://registry.npmjs.org/"));
     const artifact = mode === "candidate" ? process.env.BAP_TARBALL ?? pack(join(scratch, "packed")).file : undefined;
     const setups = samples.filter((s) => s.kind === "setup" && s.source === "README.md" && s.code.includes("npm init"));
     assert.equal(setups.length, 1, "one complete reader setup");
     const fileSpecifier = (path: string) => "'" + path.replaceAll("'", "'\\''") + "'";
     const commandFor = (code: string) => {
       if (artifact) code = code.replaceAll(`${pkg.name}@${pkg.version}`, fileSpecifier(artifact));
-      if (verifierArtifact) code = code.replaceAll(`${verifierName}@${verifierVersion}`, fileSpecifier(verifierArtifact));
       return code;
     };
     const assertVerifier = (entry: { version: string; resolved?: string; integrity?: string }) => {
       assert.equal(entry.version, verifierVersion);
-      if (verifierArtifact) {
-        assert.ok(entry.resolved?.startsWith("file:"), "use the pinned verifier archive");
-        assert.equal(entry.integrity, "sha512-" + createHash("sha512").update(readFileSync(verifierArtifact)).digest("base64"));
-      } else {
-        assert.equal(entry.resolved, verifierMetadata!.dist.tarball);
-        assert.equal(entry.integrity, verifierMetadata!.dist.integrity);
-      }
+      assert.equal(entry.resolved, verifierMetadata.dist.tarball);
+      assert.equal(entry.integrity, verifierMetadata.dist.integrity);
     };
     run("bash", ["-e", "-c", commandFor(setups[0]!.code)], directory);
     for (const [i, setup] of samples.filter((s) => s.kind === "setup" && s !== setups[0]).entries()) {

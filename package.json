@@ -85,7 +85,7 @@
     "test:playground:published": "BAP_SAMPLE_MODE=published node --test --import tsx/esm test/playground.ts"
   },
   "dependencies": {
-    "@bounded-authority-protocol/verifier": "^2.0.1"
+    "@bounded-authority-protocol/verifier": "^2.1.0"
   },
   "devDependencies": {
     "@noble/curves": "^2.4.0",

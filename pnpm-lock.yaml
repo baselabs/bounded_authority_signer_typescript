@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@bounded-authority-protocol/verifier':
-        specifier: ^2.0.1
-        version: 2.0.1
+        specifier: ^2.1.0
+        version: 2.1.0
     devDependencies:
       '@noble/curves':
         specifier: ^2.4.0
@@ -57,8 +57,8 @@ importers:
 
 packages:
 
-  '@bounded-authority-protocol/verifier@2.0.1':
-    resolution: {integrity: sha512-2atpxXIJnHhJ8ZV34GqmHuHp9RL0wVdbK0j6eNRzCUZSuspct/3OYRpXJYyhEvPpSrOYW2gWG100SFCeK6eloA==}
+  '@bounded-authority-protocol/verifier@2.1.0':
+    resolution: {integrity: sha512-ZAdmutjSoS/zD4y3BNhFD7aEtOPqXc04TAJml/bCyuO91X3tEr1yk9uK0FQq6WwJXWCgawXYU5sIITeM/JwXUg==}
     engines: {node: '>=22'}
 
   '@cacheable/memory@2.2.0':
@@ -765,7 +765,7 @@ packages:
 
 snapshots:
 
-  '@bounded-authority-protocol/verifier@2.0.1':
+  '@bounded-authority-protocol/verifier@2.1.0':
     dependencies:
       '@noble/curves': 2.4.0
       '@noble/ed25519': 3.2.0

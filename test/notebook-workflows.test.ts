@@ -82,8 +82,8 @@ test("Pages and qualification share every ordered site step with different API s
   assert.equal(pagesRuns.at(-1), "pnpm site");
   assert.equal(siteRuns.at(-1), "pnpm site --source=commit");
   assert.deepEqual(
-    siteRuns.slice(0, -1).filter(run => run !== "node tools/verifier-candidate.mjs"),
-    pagesRuns.slice(1, -1).filter(run => run !== "test ! -e VERIFIER_SOURCE && test ! -L VERIFIER_SOURCE"),
+    siteRuns.slice(0, -1),
+    pagesRuns.slice(1, -1),
     "CI and Pages use the same pinned toolchain and frozen install",
   );
   assert.doesNotMatch(siteRuns.join("\n"), /\bpnpm (?:run )?build(?:\s|$)|npm (?:view|info)|@latest|ls-remote|refs\/tags/);

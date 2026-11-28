@@ -7,6 +7,8 @@ category: Package policies
 
 ## Unreleased
 
+- Require verifier `^2.1.0` and qualify against the published dependency and protocol 1.5.0 vectors.
+
 - Sign Ed25519 and ES256 content assertions and action approvals through an atomic
   custody snapshot. Verify each returned compact against the captured public key.
 

@@ -91,19 +91,6 @@ Contributions are licensed under Apache-2.0, as section 5 of the license describ
 every commit carries a Developer Certificate of Origin sign-off (`git commit -s`). See
 [IPR.md](IPR.md).
 
-## Verifier candidate qualification
-
-If `VERIFIER_SOURCE` exists, candidate CI builds the exact verifier commit from its public
-repository and checks its protocol source commit. Installs remain frozen. Package and
-notebook checks use a tarball of that verifier; the clean API export uses the same built commit
-after its own frozen install. The source pin blocks qualification, publication and Pages.
-
-After the protocol and verifier releases, remove `VERIFIER_SOURCE`, update the verifier
-dependency and frozen lockfile to the bearing npm release, and update install and notebook
-pins with the signer release version. Point the verifier walkthrough links in the README,
-content-signing guide and notebook at the released verifier's version-tagged README.
-Requalify all jobs with registry bytes.
-
 ## Maintainer checks
 
 Install the tracked hooks with `bash scripts/install-hooks.sh`. Local confidential-identifier

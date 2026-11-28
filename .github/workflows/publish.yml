@@ -35,8 +35,6 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Refuse a verifier candidate source pin
-        run: test ! -e VERIFIER_SOURCE && test ! -L VERIFIER_SOURCE
       - name: Read exact runtime pins
         id: pins
         run: scripts/toolchain.sh >> "$GITHUB_OUTPUT"
