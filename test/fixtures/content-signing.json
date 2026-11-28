@@ -116,8 +116,7 @@
         "trust_domain": "release-domain"
       },
       "id": "es256-verified",
-      "record": "eyJhY3Rpb24iOiJyZWFkIiwiYXBwcm92ZXJfcm9sZSI6InJldmlld2VyIiwicmVxdWVzdF9pZCI6InJlcXVlc3QiLCJyZXNvdXJjZXMiOlsiZmllbGQtw6kiLCJmaWVsZC3ugIAiXSwicmV2aXNpb25fZGlnZXN0IjoiRnVkRkVhRk56SHJaYlRjMHhzQUNkOUhVQ1JnYlFGTlR0d0NLTzNKSFkwYyIsInN1YmplY3QiOiJzdWJqZWN0LcOpIiwidiI6MX0",
-      "suite": "es256"
+      "record": "eyJhY3Rpb24iOiJyZWFkIiwiYXBwcm92ZXJfcm9sZSI6InJldmlld2VyIiwicmVxdWVzdF9pZCI6InJlcXVlc3QiLCJyZXNvdXJjZXMiOlsiZmllbGQtw6kiLCJmaWVsZC3ugIAiXSwicmV2aXNpb25fZGlnZXN0IjoiRnVkRkVhRk56SHJaYlRjMHhzQUNkOUhVQ1JnYlFGTlR0d0NLTzNKSFkwYyIsInN1YmplY3QiOiJzdWJqZWN0LcOpIiwidiI6MX0"
     },
     {
       "compact": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFwcHJvdmVyLWtleSIsInR5cCI6ImJhK2NvbnRlbnQtYXNzZXJ0aW9uIn0.eyJhdWQiOiJleGVjdXRvciIsImNvbnRlbnRfZGlnZXN0IjoiMWkwWS1GTHJtMkZBbkowdE84bnp3RHQyZzh5YzhCRDB1UVBJUHBzSm5wQSIsImV4cCI6NDAsImdlbiI6MSwiaWF0IjoxMCwiaXNzIjoiaXNzdWVyIiwianRpIjoiZXZlbnQiLCJuYmYiOjE1LCJwcmV2IjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsInByb2ZpbGUiOiJiYXAtYWN0aW9uLWFwcHJvdmFsLzEiLCJwcm9maWxlX2RpZ2VzdCI6ImZrVDNNaGZOSlFONE9lekNXRGZlaEtyVFp6WW11YkVseVV5WDZaWl9vZXMiLCJzdWIiOiJyZXF1ZXN0IiwidiI6MX0.Ez9K0c1ONLaKnAdfAzbHVDk3slPPl1Rq6tX8gBM8WYzzTRlYs6RWp63I9c2ONfO9L1DYnRYr8P12FgvXx4HQDg",
@@ -163,8 +162,7 @@
         "trust_domain": "release-domain"
       },
       "id": "eddsa-verified",
-      "record": "eyJhY3Rpb24iOiJyZWFkIiwiYXBwcm92ZXJfcm9sZSI6InJldmlld2VyIiwicmVxdWVzdF9pZCI6InJlcXVlc3QiLCJyZXNvdXJjZXMiOlsiZmllbGQtw6kiLCJmaWVsZC3ugIAiXSwicmV2aXNpb25fZGlnZXN0IjoiRnVkRkVhRk56SHJaYlRjMHhzQUNkOUhVQ1JnYlFGTlR0d0NLTzNKSFkwYyIsInN1YmplY3QiOiJzdWJqZWN0LcOpIiwidiI6MX0",
-      "suite": "eddsa"
+      "record": "eyJhY3Rpb24iOiJyZWFkIiwiYXBwcm92ZXJfcm9sZSI6InJldmlld2VyIiwicmVxdWVzdF9pZCI6InJlcXVlc3QiLCJyZXNvdXJjZXMiOlsiZmllbGQtw6kiLCJmaWVsZC3ugIAiXSwicmV2aXNpb25fZGlnZXN0IjoiRnVkRkVhRk56SHJaYlRjMHhzQUNkOUhVQ1JnYlFGTlR0d0NLTzNKSFkwYyIsInN1YmplY3QiOiJzdWJqZWN0LcOpIiwidiI6MX0"
     }
   ],
   "records": [

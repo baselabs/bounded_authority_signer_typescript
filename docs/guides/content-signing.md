@@ -35,6 +35,44 @@ digest to a backend that accepts a digest. Adapt DER to the 64-byte raw `r || s`
 backend. The signer checks scalar ranges, normalizes S and verifies the compact using the captured
 public key. A refusal returns a closed result with no artifact.
 
+### Browser example backend
+
+The API reference examples share this demonstration backend. It creates a non-extractable
+WebCrypto signing key and keeps the key in the page while the example runs.
+
+<!-- readme-sample: file-dom content-signing-backend.ts -->
+```ts
+import type { SigningBackend, SigningKeySnapshot } from "@bounded-authority-protocol/signer";
+
+export async function demoBackend(
+  suite: SigningKeySnapshot["suite"],
+  keyId: string,
+  approverRole?: string,
+): Promise<SigningBackend> {
+  const algorithm = suite === "eddsa" ? { name: "Ed25519" } : { name: "ECDSA", namedCurve: "P-256" };
+  const pair = await generatePair(algorithm);
+  const publicKey = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
+  const keyVersion = "example-v1";
+  const signatureAlgorithm = suite === "eddsa" ? { name: "Ed25519" } : { name: "ECDSA", hash: "SHA-256" };
+  return {
+    resolve: () => ({ suite, keyVersion, keyId, publicKey, ...(approverRole === undefined ? {} : { approverRole }) }),
+    async sign(snapshot, message) {
+      if (snapshot.keyVersion !== keyVersion) throw new Error("unexpected key version");
+      return new Uint8Array(await crypto.subtle.sign(signatureAlgorithm, pair.privateKey, new Uint8Array(message)));
+    },
+  };
+}
+
+async function generatePair(algorithm: Algorithm | EcKeyGenParams): Promise<CryptoKeyPair> {
+  // WebKit for Linux can transiently refuse key generation.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { return await crypto.subtle.generateKey(algorithm, false, ["sign", "verify"]) as CryptoKeyPair; }
+    catch (error) { if ((error as { name?: string }).name !== "OperationError" || attempt === 2) throw error; }
+  }
+  throw new Error("key generation failed");
+}
+```
+
 ## Sign a catalogue assertion
 
 Use your application's canonical bytes and its independently pinned profile digest. This example

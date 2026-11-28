@@ -216,22 +216,146 @@ async function approval(
   return result;
 }
 
-/** Sign and self-verify an Ed25519 content assertion using the captured custody key. */
+/**
+ * Sign and self-verify an Ed25519 content assertion using the captured custody key.
+ *
+ * @category Content assertions
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/content-signing.md#sign-a-catalogue-assertion)
+ * @example
+ * <!-- readme-sample: run-dom -->
+ * ```ts
+ * import { signContentAssertion } from "@bounded-authority-protocol/signer";
+ * import { contentAssertion as assertions, sha256 } from "@bounded-authority-protocol/verifier";
+ * import { demoBackend } from "./content-signing-backend.js";
+ *
+ * const encode = (value: string) => new TextEncoder().encode(value);
+ * const content = assertions.contentDigest(encode("canopy catalogue revision 4"));
+ * if (!content.ok) throw new Error("invalid content");
+ * const result = await signContentAssertion({
+ *   jti: "catalogue-4", iss: "registry", aud: "catalogue-reader", sub: "canopy",
+ *   profile: "catalogue/1", profileDigest: sha256(encode("catalogue schema 1")), contentDigest: content.value,
+ *   gen: 1, prev: new Uint8Array(32), iat: 10, nbf: 15, exp: 40,
+ * }, await demoBackend("eddsa", "registry"));
+ * if (!result.ok) throw new Error(result.error);
+ * const decoded = assertions.decodeAssertion(result.value.contentAssertion);
+ * if (!decoded.ok || decoded.value.sub !== "canopy") throw new Error("unexpected assertion subject");
+ * console.log("signContentAssertion: canopy assertion signed");
+ * ```
+ * <!-- readme-output -->
+ * ```text
+ * signContentAssertion: canopy assertion signed
+ * ```
+ */
 export function signContentAssertion(input: ContentAssertionInput, backend: SigningBackend, opts?: ContentSignOpts): Promise<SignerResult<SignedContentAssertion>> {
   return assertion(input, backend, opts, "eddsa");
 }
 
-/** Sign and self-verify an ES256 content assertion using the captured custody key. */
+/**
+ * Sign and self-verify an ES256 content assertion using the captured custody key.
+ *
+ * @category Content assertions
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/content-signing.md#sign-a-catalogue-assertion)
+ * @example
+ * <!-- readme-sample: run-dom -->
+ * ```ts
+ * import { signEs256ContentAssertion } from "@bounded-authority-protocol/signer";
+ * import { contentAssertionEs256 as assertions, sha256 } from "@bounded-authority-protocol/verifier";
+ * import { demoBackend } from "./content-signing-backend.js";
+ *
+ * const encode = (value: string) => new TextEncoder().encode(value);
+ * const content = assertions.contentDigest(encode("gateway routing revision 2"));
+ * if (!content.ok) throw new Error("invalid content");
+ * const result = await signEs256ContentAssertion({
+ *   jti: "routing-2", iss: "registry", aud: "gateway", sub: "routing",
+ *   profile: "routes/1", profileDigest: sha256(encode("routes schema 1")), contentDigest: content.value,
+ *   gen: 1, prev: new Uint8Array(32), iat: 10, nbf: 15, exp: 40,
+ * }, await demoBackend("es256", "registry"));
+ * if (!result.ok) throw new Error(result.error);
+ * const decoded = assertions.decodeAssertion(result.value.contentAssertion);
+ * if (!decoded.ok || decoded.value.sub !== "routing") throw new Error("unexpected assertion subject");
+ * console.log("signEs256ContentAssertion: routing assertion signed");
+ * ```
+ * <!-- readme-output -->
+ * ```text
+ * signEs256ContentAssertion: routing assertion signed
+ * ```
+ */
 export function signEs256ContentAssertion(input: ContentAssertionInput, backend: SigningBackend, opts?: ContentSignOpts): Promise<SignerResult<SignedContentAssertion>> {
   return assertion(input, backend, opts, "es256");
 }
 
-/** Encode an exact request record and sign its Ed25519 content assertion. */
+/**
+ * Encode an exact request record and sign its Ed25519 content assertion.
+ *
+ * @category Action approvals
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/content-signing.md#sign-an-exact-maintenance-request)
+ * @example
+ * <!-- readme-sample: run-dom -->
+ * ```ts
+ * import { signActionApproval } from "@bounded-authority-protocol/signer";
+ * import { actionApproval, contentAssertion as assertions, sha256 } from "@bounded-authority-protocol/verifier";
+ * import { demoBackend } from "./content-signing-backend.js";
+ *
+ * const requestId = "catalogue-request";
+ * const revisionDigest = sha256(new TextEncoder().encode("catalogue revision 1"));
+ * const result = await signActionApproval({
+ *   jti: "catalogue-review", iss: "review-service", aud: "publication", iat: 10, nbf: 15, exp: 40,
+ *   record: {
+ *     requestId, revisionDigest, subject: "catalogue", action: "release",
+ *     resources: ["canopy-description"], approverRole: "editor",
+ *   },
+ * }, await demoBackend("eddsa", "review-service", "editor"));
+ * if (!result.ok) throw new Error(result.error);
+ * const record = actionApproval.decodeRecord(result.value.record);
+ * const assertion = assertions.decodeAssertion(result.value.contentAssertion);
+ * if (!record.ok || !assertion.ok || record.value.requestId !== requestId || assertion.value.sub !== requestId) {
+ *   throw new Error("unexpected request identity");
+ * }
+ * console.log("signActionApproval: catalogue record signed");
+ * ```
+ * <!-- readme-output -->
+ * ```text
+ * signActionApproval: catalogue record signed
+ * ```
+ */
 export function signActionApproval(input: ActionApprovalInput, backend: SigningBackend, opts?: ApprovalSignOpts): Promise<SignerResult<SignedActionApproval>> {
   return approval(input, backend, opts, "eddsa");
 }
 
-/** Encode an exact request record and sign its ES256 content assertion. */
+/**
+ * Encode an exact request record and sign its ES256 content assertion.
+ *
+ * @category Action approvals
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/content-signing.md#sign-an-exact-maintenance-request)
+ * @example
+ * <!-- readme-sample: run-dom -->
+ * ```ts
+ * import { signEs256ActionApproval } from "@bounded-authority-protocol/signer";
+ * import { actionApproval, contentAssertionEs256 as assertions, sha256 } from "@bounded-authority-protocol/verifier";
+ * import { demoBackend } from "./content-signing-backend.js";
+ *
+ * const requestId = "ventilation-request";
+ * const revisionDigest = sha256(new TextEncoder().encode("ventilation revision 1"));
+ * const result = await signEs256ActionApproval({
+ *   jti: "ventilation-review", iss: "review-service", aud: "maintenance", iat: 10, nbf: 15, exp: 40,
+ *   record: {
+ *     requestId, revisionDigest, subject: "ventilation", action: "inspect",
+ *     resources: ["filter-a"], approverRole: "safety-reviewer",
+ *   },
+ * }, await demoBackend("es256", "review-service", "safety-reviewer"));
+ * if (!result.ok) throw new Error(result.error);
+ * const record = actionApproval.decodeRecord(result.value.record);
+ * const assertion = assertions.decodeAssertion(result.value.contentAssertion);
+ * if (!record.ok || !assertion.ok || record.value.requestId !== requestId || assertion.value.sub !== requestId) {
+ *   throw new Error("unexpected request identity");
+ * }
+ * console.log("signEs256ActionApproval: ventilation record signed");
+ * ```
+ * <!-- readme-output -->
+ * ```text
+ * signEs256ActionApproval: ventilation record signed
+ * ```
+ */
 export function signEs256ActionApproval(input: ActionApprovalInput, backend: SigningBackend, opts?: ApprovalSignOpts): Promise<SignerResult<SignedActionApproval>> {
   return approval(input, backend, opts, "es256");
 }
