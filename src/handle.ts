@@ -20,7 +20,7 @@
 //                                              handle cannot sign a grant because of
 //                                              the issuer-role gate.
 
-import { acceptablePublicKey } from "@bounded-authority-protocol/verifier";
+import { acceptablePublicKey, torsionFree } from "@bounded-authority-protocol/verifier";
 
 /** A handle's role. Only an `"issuer"` identity can sign a grant (the issuer-role gate).
  * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/key-custody.md)
@@ -120,10 +120,11 @@ export const err = <T = never>(error: SignerErrorCode): SignerResult<T> => ({ ok
  */
 export type KeyCheck = (key: Uint8Array) => boolean;
 
-// A handle's Ed25519 public key must be 32 bytes AND acceptable to the verifier: canonical, not one of
-// the eight small-order points (identity included), and on the curve. A weak key is refused here, at
-// resolution, before sign() is called. Such a handle returns invalid_key_handle.
-export const ed25519Key: KeyCheck = (key) => key.length === 32 && acceptablePublicKey(key);
+// Action approvals require the verifier's enrollment rule: canonical on-curve encoding,
+// outside the small-order set and in the prime-order subgroup.
+export function ed25519Key(key: Uint8Array, forApproval = false): boolean {
+  return forApproval ? torsionFree(key) : acceptablePublicKey(key);
+}
 
 /** Copy a handle-supplied typed-array key; return undefined for other values or a failed check. Copying a Proxy may throw; callers catch it. */
 function copyKey(value: unknown, check: KeyCheck): Uint8Array | undefined {

@@ -14,7 +14,7 @@ export interface SigningKeySnapshot {
   readonly keyVersion: string;
   /** Protected-header key ID. */
   readonly keyId: string;
-  /** Raw Ed25519 or uncompressed SEC1 P-256 public key. */
+  /** Raw Ed25519 or uncompressed SEC1 P-256 public key. Ed25519 approval keys must be torsion-free. */
   readonly publicKey: Uint8Array;
   /** Assigned approver role, required when signing an approval. */
   readonly approverRole?: string;
@@ -94,8 +94,8 @@ async function resolveSnapshot(
         (role !== undefined && (typeof role !== "string" || role.length === 0)) ||
         (approverRole !== undefined && role !== approverRole)) return undefined;
     const publicKey = new Uint8Array(raw);
-    const acceptable = suite === "eddsa" ? ed25519Key : p256Key;
-    if (!acceptable(publicKey)) return undefined;
+    const acceptable = suite === "eddsa" ? ed25519Key(publicKey, approverRole !== undefined) : p256Key(publicKey);
+    if (!acceptable) return undefined;
     return { suite, keyVersion, keyId, publicKey, ...(role === undefined ? {} : { approverRole: role }) };
   } catch {
     return undefined;

@@ -9,6 +9,9 @@ category: Package policies
 
 - Require verifier `^2.1.0` and qualify against the published dependency and protocol 1.5.0 vectors.
 
+- Refuse an Ed25519 action-approval key unless it is canonical, non-small-order and in the
+  prime-order subgroup. Return `invalid_key_handle` before calling custody to sign.
+
 - Sign Ed25519 and ES256 content assertions and action approvals through an atomic
   custody snapshot. Verify each returned compact against the captured public key.
 

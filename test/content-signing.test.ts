@@ -416,7 +416,44 @@ test("approval record corpus: canonical bytes, explicit set authoring and tighte
   }
 });
 
-test("mutations: backend error classification, forced high-S and approver role gates are red-capable", async () => {
+// Add (0, -1) to the Ed25519 base point (x, y): encode p - y and flip the x sign bit.
+// The resulting point has mixed order and passes canonical, on-curve and small-order checks.
+const mixedOrderKey = Uint8Array.of(0x95, ...new Uint8Array(31).fill(0x99));
+
+async function requireApprovalKeyRefusal(
+  approval: typeof signActionApproval, publicKey: Uint8Array, label: string,
+): Promise<void> {
+  const { record } = approvalVector("eddsa");
+  const { privateKey } = rawKey();
+  let signCalls = 0;
+  const backend: SigningBackend = {
+    resolve: () => ({ suite: "eddsa", keyVersion: "first", keyId, publicKey, approverRole: record.approverRole }),
+    sign(_snapshot, message) {
+      signCalls++;
+      return new Uint8Array(sign(null, message, privateKey));
+    },
+  };
+  const result = await approval({ ...issued, record }, backend);
+  assert.equal(signCalls, 0, label);
+  assert.deepEqual(result, { ok: false, error: "invalid_key_handle" }, label);
+}
+
+test("Ed25519 approval refuses mixed-order, identity and small-order keys before custody signs", async () => {
+  assert.equal(verifier.acceptablePublicKey(mixedOrderKey), true);
+  assert.equal(verifier.torsionFree(mixedOrderKey), false);
+  const identity = new Uint8Array(32);
+  identity[0] = 1;
+  const orderTwo = new Uint8Array(32).fill(0xff);
+  orderTwo[0] = 0xec;
+  orderTwo[31] = 0x7f;
+  for (const [label, key] of [
+    ["mixed order", mixedOrderKey], ["identity", identity], ["order two", orderTwo],
+  ] as const) {
+    await requireApprovalKeyRefusal(signActionApproval, key, label);
+  }
+});
+
+test("mutations: backend error classification, low-S, approver role and key admission are red-capable", async () => {
   mkdirSync(join(root, "node_modules/.cache"), { recursive: true });
   const dir = mkdtempSync(join(root, "node_modules/.cache/bap-content-mutant-"));
   try {
@@ -440,11 +477,14 @@ test("mutations: backend error classification, forced high-S and approver role g
       assert.ok((await api.signEs256ContentAssertion(input, custody("es256").backend)).ok, "normalize a valid high-S signature");
     const requireRole = async (api: typeof import("../src/index.js")) =>
       assert.deepEqual(await api.signEs256ActionApproval(approval, wrongRole()), { ok: false, error: "invalid_key_handle" });
+    const requireTorsionFreeKey = async (api: typeof import("../src/index.js")) =>
+      requireApprovalKeyRefusal(api.signActionApproval, mixedOrderKey, "mixed order");
     const current = await import("../src/index.js");
     for (const [before, after, witness] of [
       ['if (!signatureIsValid(message, signature, key.publicKey)) return err("signing_failed");', "", requireSigningError],
       ['suite === "es256" ? normalizeLowS(raw) : raw', "raw", requireLowS],
       ['(approverRole !== undefined && role !== approverRole)', "false", requireRole],
+      ["ed25519Key(publicKey, approverRole !== undefined)", "ed25519Key(publicKey)", requireTorsionFreeKey],
     ] as const) {
       await witness(current);
       assert.equal(original.split(before).length, 2, "mutation has exactly one target");

@@ -9,6 +9,7 @@ category: Package policies
 - Pair `@bounded-authority-protocol/signer@2.0.1` with `@bounded-authority-protocol/verifier@2.1.0` in examples. Choose a wire major explicitly at both ends.
 - Keep private key bytes in caller-owned custody; give the package a handle, public keys and signatures.
 - Content signers use a captured custody version. Approval signing requires its assigned approver role.
+- Ed25519 approval signing requires a canonical public key in the prime-order subgroup, excluding the identity.
 - Grants require an atomic issuer-role signing identity; role is not externally trusted authority.
 - Ed25519 uses 32-byte public keys and 64-byte signatures. ES256 uses 65-byte uncompressed P-256
   public keys and 64-byte raw `r || s`. Convert DER in the custody implementation.
