@@ -200,11 +200,11 @@ async function approval(
     const bytes = actionApproval.encodeRecord(input.record, bounds, recordBounds, canonicalize);
     if (bytes.ok) {
       const record = actionApproval.decodeRecord(bytes.value, bounds, recordBounds);
-      const digest = contentAssertion.contentDigest(bytes.value, bounds);
-      if (record.ok && digest.ok) {
+      const recordDigest = contentAssertion.contentDigest(bytes.value, bounds);
+      if (record.ok && recordDigest.ok) {
         const signed = await produce({
           ...claims, sub: record.value.requestId, profile: actionApproval.PROFILE,
-          profileDigest: actionApproval.profileDigest(), contentDigest: digest.value, gen: 1, prev: new Uint8Array(32),
+          profileDigest: actionApproval.profileDigest(), contentDigest: recordDigest.value, gen: 1, prev: new Uint8Array(32),
         }, backend, bounds, suite, record.value.approverRole);
         result = signed.ok ? ok({ record: bytes.value, ...signed.value }) : signed;
       }

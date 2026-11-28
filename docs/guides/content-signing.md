@@ -47,7 +47,9 @@ import { webcrypto } from "node:crypto";
 import { signContentAssertion, type SigningBackend } from "@bounded-authority-protocol/signer";
 import { boundsMaximum, contentAssertion, sha256 } from "@bounded-authority-protocol/verifier";
 
-const pair = await webcrypto.subtle.generateKey({ name: "Ed25519" }, false, ["sign", "verify"]);
+const pair = (await webcrypto.subtle.generateKey(
+  { name: "Ed25519" }, false, ["sign", "verify"],
+)) as unknown as webcrypto.CryptoKeyPair;
 const publicKey = new Uint8Array(await webcrypto.subtle.exportKey("raw", pair.publicKey));
 const backend: SigningBackend = {
   resolve: () => ({ suite: "eddsa", keyVersion: "catalogue-v1", keyId: "catalogue", publicKey }),
