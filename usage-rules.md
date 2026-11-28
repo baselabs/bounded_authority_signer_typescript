@@ -6,7 +6,7 @@ category: Package policies
 # Signer usage rules
 
 - Import from `@bounded-authority-protocol/signer`; deep paths are closed.
-- Pair `@bounded-authority-protocol/signer@2.0.1` with `@bounded-authority-protocol/verifier@2.1.0` in examples. Choose a wire major explicitly at both ends.
+- Pair `@bounded-authority-protocol/signer@2.1.0` with `@bounded-authority-protocol/verifier@2.1.0` in examples. Choose a wire major explicitly at both ends.
 - Keep private key bytes in caller-owned custody; give the package a handle, public keys and signatures.
 - Content signers use a captured custody version. Approval signing requires its assigned approver role.
 - Ed25519 approval signing requires a canonical public key in the prime-order subgroup, excluding the identity.

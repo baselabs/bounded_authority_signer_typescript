@@ -1,7 +1,7 @@
 {
   "name": "@bounded-authority-protocol/signer",
-  "version": "2.0.1",
-  "description": "Holder/issuer companion signer for the Bounded Authority Protocol. Signs proofs, grants, boundary anchors, and key transitions through a caller-owned key handle whose private key never enters the library.",
+  "version": "2.1.0",
+  "description": "Signs Bounded Authority Protocol proofs, grants, boundary anchors, key transitions, content assertions, and action approvals through caller-owned key handles.",
   "license": "Apache-2.0",
   "keywords": [
     "bounded-authority-protocol",

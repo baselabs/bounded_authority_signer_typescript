@@ -5,7 +5,11 @@ category: Package policies
 
 # Changelog
 
-## Unreleased
+## [2.1.0] (2026-11-28)
+
+2.1.0 adds Ed25519 and ES256 signing for content assertions and action approvals through
+caller-owned custody. It requires verifier `^2.1.0` and uses the published protocol 1.5.0
+corpus for conformance. Ed25519 approval signing requires a key in the prime-order subgroup.
 
 - Require verifier `^2.1.0` and qualify against the published dependency and protocol 1.5.0 vectors.
 
