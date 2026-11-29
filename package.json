@@ -90,7 +90,7 @@
   "devDependencies": {
     "@noble/curves": "^2.4.0",
     "@types/node": "^26.6.11",
-    "cross-spawn": "^7.1.0",
+    "cross-spawn": "^8.0.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",

@@ -1,7 +1,7 @@
 // Only signer release identities are registry-currency claims. Protocol majors, dependency
 // versions, historical upgrade text and SVG geometry are not signer release identities.
 import assert from "node:assert/strict";
-import spawn from "cross-spawn";
+import { spawnSync } from "cross-spawn";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
@@ -16,7 +16,7 @@ assert.ok(positionals.length <= 1, "expected at most one site root");
 const root = positionals[0] ?? process.cwd();
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const run = (command, args) => {
-  const result = spawn.sync(command, args, {
+  const result = spawnSync(command, args, {
     cwd: root, encoding: "utf8", timeout: 90_000, stdio: ["ignore", "pipe", "pipe"],
   });
   if (result.error) throw result.error;
