@@ -5,6 +5,11 @@ category: Package policies
 
 # Changelog
 
+## Unreleased
+
+- Use `baselabs_bounded_authority_protocol_signer-v<version>` for new releases.
+  Releases through 2.0.1 keep their existing tags.
+
 ## [2.1.0] (2026-11-28)
 
 2.1.0 adds Ed25519 and ES256 signing for content assertions and action approvals through

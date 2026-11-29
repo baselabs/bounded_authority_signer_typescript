@@ -5,6 +5,7 @@ import spawn from "cross-spawn";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
+import { releaseTag, scopedTagPrefix } from "./release-tag.mjs";
 
 const { values, positionals } = parseArgs({
   options: { source: { type: "string", default: "release" } }, allowPositionals: true,
@@ -38,7 +39,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const coordinate = `(?:${[pkg.name, pkg.name.replace("/", "+"), encodeURIComponent(pkg.name)].map(escape).join("|")})`;
 const version = String.raw`(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)`;
 const patterns = [
-  new RegExp(coordinate + String.raw`(?:@|%40|\s*(?:-|\()\s*(?:released\s+)?v?)` + version, "gi"),
+  new RegExp(coordinate + String.raw`(?:@|%40|\s*(?:-|\()\s*(?:(?:released\s+)?v?|released\s+${escape(scopedTagPrefix)}))` + version, "gi"),
   new RegExp(String.raw`(?:signer[- ](?:release|version)|released signer)\s*[:=]?\s*v?` + version, "gi"),
 ];
 let pages = 0, claims = 0;
@@ -75,7 +76,7 @@ if (existsSync(releaseFile)) {
   if (source === "commit") {
     assert.equal(release.commit, commit);
     assert.equal(release.tag, undefined, "commit API must not claim a release tag");
-  } else assert.equal(release.tag, `v${release.version}`);
+  } else assert.equal(release.tag, releaseTag(release.version));
 }
 const documentation = join(site, "api/documentation.json");
 if (existsSync(documentation)) {

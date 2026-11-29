@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { releaseTag } from "../tools/release-tag.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { name: string };
@@ -30,12 +31,13 @@ test("signer release identities fail closed; protocol, dependency and historical
     assert.equal(result.status, 0, result.output);
     const latest = /npm latest (\d+\.\d+\.\d+)/.exec(result.output)?.[1];
     assert.ok(latest, result.output);
-    writeFileSync(nested, `<header>released v${latest}</header><footer>${pkg.name}@${latest}.</footer>`);
+    writeFileSync(nested, `<header>${pkg.name} (released ${releaseTag(latest)})</header><footer>${pkg.name}@${latest}.</footer>`);
     result = run();
     assert.equal(result.status, 0, result.output);
     for (const claim of [
       `<p>${pkg.name}@99.0.0</p>`, `<title>${pkg.name} - v99.0.0</title>`,
       `<header>${pkg.name} (released v99.0.0)</header>`, '<meta name="signer-version" content="99.0.0">',
+      `<header>${pkg.name} (released ${releaseTag("99.0.0")})</header>`,
       '<p>signer version 99.0.0-beta.1</p>', `<div data-version="99.0.0" data-package="${pkg.name}"></div>`,
       `<aside>node_modules/.pnpm/${pkg.name.replace("/", "+")}@99.0.0/node_modules/sdk/index.d.ts</aside>`]) {
       writeFileSync(nested, claim);
@@ -46,7 +48,7 @@ test("signer release identities fail closed; protocol, dependency and historical
     writeFileSync(nested, "<p>API</p>");
     execFileSync("git", ["init", "-q", scratch]);
     execFileSync("git", ["-c", "user.name=badge-test", "-c", "user.email=badge-test@example.invalid", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "fixture"], { cwd: scratch });
-    execFileSync("git", ["-c", "tag.gpgsign=false", "tag", "v99.0.0"], { cwd: scratch });
+    execFileSync("git", ["-c", "tag.gpgsign=false", "tag", releaseTag("99.0.0")], { cwd: scratch });
     writeFileSync(home, `<li>Development source</li><li>${pkg.name}@99.0.0</li>`);
     result = run();
     assert.equal(result.status, 1, result.output);

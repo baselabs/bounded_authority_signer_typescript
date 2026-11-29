@@ -78,5 +78,6 @@ failures fail closed.
 Verify npm registry provenance with `npm audit signatures` and compare the archive and
 `SHA256SUMS` from the corresponding
 [GitHub release](https://github.com/baselabs/bounded_authority_signer_typescript/releases),
-named `v<version>`, using `sha256sum --check SHA256SUMS` in their download directory.
+tagged `baselabs_bounded_authority_protocol_signer-v<version>`. Releases through 2.0.1 use `v<version>`.
+Run `sha256sum --check SHA256SUMS` in the download directory.
 Infra creates that release after comparing the archive with the npm registry bytes.
