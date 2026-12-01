@@ -49,12 +49,12 @@ builds the library and API docs, packs and inspects one archive, and checks its 
 An already served version must have the inspected archive's SHA-512 and must not be deprecated;
 otherwise it stages the archive with `npm stage publish --provenance`. An existing pending
 stage is refused without replacement. The job reads back the exact archive bytes before
-succeeding; a stage still pending after ten minutes ends the run with job output `state=awaiting_approval`, not a failure. It does not rerun qualification
+succeeding; a stage still pending after ten minutes ends the run with job output `publication=staged`, not a failure. It does not rerun qualification
 or create a tag.
 
 Candidate notebook and consumer journeys install this repository's package from the packed candidate.
 `publish.yml` waits up to ten minutes in the upload job for npm to serve the exact inspected
-archive. A stage still pending ends the run with job output `state=awaiting_approval` and
+archive. A stage still pending ends the run with job output `publication=staged` and
 its SHA-512, distinct from a failure; approve it and dispatch the same commit to read it back.
 The keyless `published-notebooks` job runs only after byte-for-byte registry read-back succeeds.
 A maintainer can run `pnpm notebooks:published` and `pnpm docs:checks:published` on demand
