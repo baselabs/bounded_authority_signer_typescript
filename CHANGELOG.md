@@ -7,6 +7,9 @@ category: Package policies
 
 ## Unreleased
 
+- Report a stage awaiting owner approval as job output `state=awaiting_approval` with its
+  SHA-512 instead of failing the publish run; `published-notebooks` runs only when npm serves the
+  inspected bytes.
 - Use `baselabs_bounded_authority_protocol_signer-v<version>` for new releases.
   Releases through 2.0.1 keep their existing tags.
 
