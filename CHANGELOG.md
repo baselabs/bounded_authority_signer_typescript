@@ -7,6 +7,10 @@ category: Package policies
 
 ## Unreleased
 
+- Require verifier `^3.0.0` and use it in the install examples and notebook checks. The verifier's
+  succession API now takes signed compacts and separate expected contexts.
+- Update Playwright to 1.65.2 and use its matching browser image. Update globals to 17.15.0.
+
 - Report a stage awaiting owner approval as job output `publication=staged` with its
   SHA-512 instead of failing the publish run; `published-notebooks` runs only when npm serves the
   inspected bytes.

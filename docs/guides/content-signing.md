@@ -137,7 +137,7 @@ request shown to them each time they sign. Bind that confirmation to the exact r
 
 Derive verification context from the operation the host will execute and its enrolled keys and
 roles. The host operation policy decides whether to require approval and which roles qualify.
-See the [verifier walkthrough](https://github.com/baselabs/bounded_authority_protocol_typescript/blob/v2.1.0/README.md#verifying-a-grant-before-issuing-it)
+See the [verifier walkthrough](https://github.com/baselabs/bounded_authority_protocol_typescript/blob/baselabs_bounded_authority_protocol_verifier-v3.0.0/README.md#verifying-a-grant-before-issuing-it)
 for the execution checks.
 
 <!-- readme-sample: run -->

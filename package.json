@@ -85,7 +85,7 @@
     "test:playground:published": "BAP_SAMPLE_MODE=published node --test --import tsx/esm test/playground.ts"
   },
   "dependencies": {
-    "@bounded-authority-protocol/verifier": "^2.1.0"
+    "@bounded-authority-protocol/verifier": "^3.0.0"
   },
   "devDependencies": {
     "@noble/curves": "^2.4.0",
@@ -93,9 +93,9 @@
     "cross-spawn": "^8.0.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
-    "globals": "^17.14.0",
+    "globals": "^17.15.0",
     "markdown-it": "15.0.3",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "semver": "^7.8.6",
     "tsx": "^4.23.15",
     "typedoc": "^0.28.20",
