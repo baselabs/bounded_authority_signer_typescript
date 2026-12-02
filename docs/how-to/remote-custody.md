@@ -1,10 +1,12 @@
 ---
 title: "Keys in a KMS or HSM"
-category: Guides
+category: How-to
 ---
 
 # Keys in a KMS or HSM
 
+Use this guide to implement a signing handle over a KMS or HSM. It covers the bytes your
+custodian accepts and the signature format it returns.
 
 A handle whose key lives in a KMS or HSM calls the custodian from `sign()`. The library never sees
 the private key; it needs only the signature in the form the suite uses and the public key.
@@ -24,9 +26,10 @@ The call to the KMS is yours: the handle below takes it as a function that signs
 returns DER. For an AWS KMS key of spec `ECC_NIST_P256`, hash the message with SHA-256 and call
 `Sign` with `MessageType: "DIGEST"` and `SigningAlgorithm: "ECDSA_SHA_256"`; for a Google Cloud KMS
 key of algorithm `EC_SIGN_P256_SHA256`, call `asymmetricSign` with `digest: { sha256 }`. Both return
-the DER signature. In the sample, that function is a real P-256 key generated in the process, which
-returns DER the same way, so the conversion runs on real signatures; in production the private key
-stays in the KMS:
+the DER signature.
+
+The sample uses an in-process P-256 key that produces a real DER signature. In production, the
+private key stays in the KMS.
 
 <!-- readme-sample: run -->
 ```ts

@@ -1,9 +1,12 @@
 ---
 title: "Operate signing custody"
-category: Guides
+category: How-to
 ---
 
 # Operate signing custody
+
+Use this guide to operate a service that calls the signer through caller-owned custody. It
+covers event ordering, diagnosis and retry behavior.
 
 The signer has no application, network, database or key store to start. The host starts its custody
 client, chooses credentials and deadlines, and owns lifecycle, rotation, availability and audit logs.
@@ -28,6 +31,7 @@ terminal event: enforce deadlines and cancellation in the host's custody client.
 `invalid_key_handle` happens before signing when public-key resolution, issuer role or atomic
 identity is unusable. Confirm suite, public-key width and identity snapshot without logging key
 material. Factory admission also checks a non-extractable pair and a real probe signature.
+
 `signing_failed` means the sign call failed, returned the wrong encoding/width, or failed strict
 verification. Check the custodian's algorithm, message-versus-digest setting, DER conversion and
 key version. Compare a public-key fingerprint with your configured key version through a safe

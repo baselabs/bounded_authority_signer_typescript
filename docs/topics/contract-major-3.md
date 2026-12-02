@@ -1,10 +1,11 @@
 ---
 title: "Contract-major 3: ES256"
-category: Guides
+category: Topics
 ---
 
 # Contract-major 3: ES256
 
+Use this example to sign and verify grants with P-256 keys and the ES256 suite.
 
 The v3 signers sign the `BAP3-ES256-SHA256` suite: `alg: "ES256"` headers, payload `v: 3`, the
 `BAP3-*` separators, the EC proof key `{"crv":"P-256","kty":"EC","x":…,"y":…}` with its RFC 7638

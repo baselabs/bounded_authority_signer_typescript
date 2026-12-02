@@ -1,21 +1,22 @@
 ---
 title: "Contract-major 2: Ed25519 with range selectors"
-category: Guides
+category: Topics
 ---
 
 # Contract-major 2: Ed25519 with range selectors
 
+Use this example to sign and verify Ed25519 grants that include inclusive numeric ranges.
 
 The v2 signers take the same `KeyHandle` and emit the verifier's v2 format: `v: 2` payloads, the
 `BAP2-*` domain separators, and the `lte` and `gte` selectors with an `int`- or `float`-tagged bound.
 They compose through the verifier's own v2 signing inputs and `v2.assembleCompact`. Each major
 verifies only its own bytes: `checkEnvelope` refuses a v2 envelope and `v2.checkEnvelope` refuses a
-v1 one. A `float` bound must be non-integral: canonical JSON writes `10.0` as `10`, which decodes as
-an `int`, so every grant signer (all three majors) refuses a float-tagged integral number (`0.0`,
-`-0.0`, `10.0`) anywhere in a selector value with `producer_error` (see
-[Float-tagged integral selector values](../how-to/errors.md#float-tagged-integral-selector-values)); write it as an
-`int`. Here a
-home assistant may set a thermostat between 18.5 and 24.5 °C:
+v1 one.
+
+Use `int` for an integral bound. See [selector refusals](../how-to/errors.md#float-tagged-integral-selector-values)
+for how the signers reject a float-tagged integral value.
+
+Here a home assistant may set a thermostat between 18.5 and 24.5 °C:
 
 <!-- readme-sample: run -->
 ```ts

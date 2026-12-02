@@ -1,6 +1,6 @@
 ---
 title: "HTTP client, browser and worker recipes"
-category: Guides
+category: How-to
 ---
 
 # HTTP client, browser and worker recipes
@@ -8,7 +8,7 @@ category: Guides
 These examples cover the class of hosts that issue grants or prove requests: services, command-line
 clients, browsers and workers. Node HTTP and a dedicated browser worker are examples of that class.
 They do not define a different authorization model. A production resource follows the verifier's
-[HTTP resource-server guide](https://github.com/baselabs/bounded_authority_protocol_typescript/blob/main/docs/guides/http-server.md).
+[HTTP resource-server guide](https://github.com/baselabs/bounded_authority_protocol_typescript/blob/main/docs/how-to/http-server.md).
 It receives raw credentials and derives expected context itself; never trust client-supplied facts.
 
 ## Node HTTP client

@@ -1,9 +1,11 @@
 ---
 title: "Telemetry and observability"
-category: Guides
+category: Topics
 ---
 
 # Telemetry and observability
+
+This page helps operators measure signing outcomes without exposing request data or key material.
 
 Events contain only `kind` and `phase`. A call emits `start`, then exactly one `stop` or `error`
 when it resolves. Listener exceptions are ignored. Factories emit no signing events. See

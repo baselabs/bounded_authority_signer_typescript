@@ -1,13 +1,12 @@
 ---
 title: "Errors"
-category: Guides
+category: How-to
 ---
 
 # Errors
 
-
-The error codes are a closed set (`SignerErrorCode`). No error carries key material, nonce values or
-report content.
+Use this guide to diagnose a failed signer or key-handle call. The generated API documents the
+closed `SignerErrorCode` type. The table maps those codes to corrective actions.
 
 | Code | Returned by | Meaning | Fix |
 |---|---|---|---|
@@ -66,10 +65,11 @@ The grant signers `signGrant`, `signV2Grant` and `signV3Grant` return
 no fractional part (`{ t: "float", v: 30 }`, which is how `30.0`, `-0.0` and an underflowing
 `1e-400` arrive), at any depth: an `equals` value, a `one_of` member, or an `lte` or `gte` bound.
 Canonical JSON (RFC 8785) writes such a number as integer text, which decodes integer-tagged, so the
-signed grant would not carry the value it was given. Write an integral value as an `int`; a float
-with a fractional part signs as before. This is the producer side of the protocol's
-[erratum 6](https://github.com/baselabs/bounded_authority_protocol/blob/main/docs/errata.md); the
-report, anchor and key-transition signers are unchanged. 1.0.0 signed these grants, and the verifier read their values back as integers.
+signed grant would carry a different type.
+
+Tag an integral value as `int` and a value with a
+fractional part as `float`. See the [security floors](../topics/compatibility.md#security-floors)
+for the protocol erratum and affected versions.
 
 Here a backup agent may keep snapshots for at most 30 days:
 

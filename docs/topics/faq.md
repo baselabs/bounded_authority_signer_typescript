@@ -1,9 +1,11 @@
 ---
 title: "FAQ"
-category: Guides
+category: Topics
 ---
 
 # FAQ
+
+These answers cover common signing, retry and runtime questions for signer integrators.
 
 ## Does signing mean the operation is allowed?
 
@@ -32,5 +34,5 @@ resource-side trust or policy. See [recipes](../how-to/recipes.md).
 
 ## Does WebKit CI certify Safari?
 
-No. It exercises the pinned Linux WebKit build. Browser support must be validated on the engines
-and deployment versions your host supports.
+Use the [browser support table](compatibility.md#packages-and-runtimes) to choose deployment engines.
+The table distinguishes the Linux WebKit qualification lane from Safari support.

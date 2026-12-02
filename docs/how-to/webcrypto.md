@@ -1,10 +1,11 @@
 ---
 title: "WebCrypto key handles"
-category: Guides
+category: How-to
 ---
 
 # WebCrypto key handles
 
+Use this guide to build signing handles from non-extractable keys in a browser or server runtime.
 
 Two factories build the [key handles](../topics/key-custody.md) from a WebCrypto key pair whose private key is
 **non-extractable**, so a page (or Deno, Bun or Node) signs with a key it cannot export.
@@ -65,8 +66,7 @@ grant: true; anchor: true; extractable pair: invalid_key_handle
 
 The parameter type is structural: a DOM `CryptoKeyPair` and Node's `webcrypto.CryptoKeyPair` pass
 without a cast. The sample above typechecks with the DOM library. One exception comes from the Node
-types: `@types/node` (26.6.6) types `webcrypto.subtle.generateKey({ name: "Ed25519" }, ...)` as
-`Promise<CryptoKey>`, so cast its result:
+types for `generateKey`. Narrow the result to a key pair when generating an Ed25519 key:
 
 <!-- readme-sample: run -->
 ```ts
@@ -114,9 +114,10 @@ nor what an existing handle calls.
 
 **The handle signs only JWS signing inputs.** Its `sign()` accepts only bytes shaped
 `base64url "." base64url` and rejects anything else; within the signers that is `signing_failed`.
-The message must be a `Uint8Array` from the same realm as the library: a typed array made in another
+The message must be a `Uint8Array` from the library's JavaScript context: a typed array made in another
 iframe or `vm` context fails the `instanceof Uint8Array` test and is rejected. The signers always pass
 their own copy, so this matters only if you call `handle.sign()` yourself.
+
 The ES256 handle returns WebCrypto's raw `r || s` unchanged (high-`s` about half the time), and the
 shared v3 path normalizes it to low-`s` and verifies it strictly, exactly as for your own handles.
 The handle is frozen, its only properties are its methods, and the `CryptoKey` lives only in its
@@ -134,8 +135,7 @@ closure; `JSON.stringify(handle)` is `{}`.
 - **One key per purpose.** The handle signs any JWS signing input, so a pair used here must not
   sign anything else (another protocol, another JWS consumer).
 - **Non-extractable is a browser property only.** On Node and Bun, any code in the process can
-  export a non-extractable private key with `KeyObject.from(key).export()` (Node 24 prints a
-  deprecation warning and still exports). Deno refuses. On a server, prefer a handle that reaches
+  export a non-extractable private key with `KeyObject.from(key).export()`. Deno refuses. On a server, prefer a handle that reaches
   a KMS or HSM.
 - **The extractable refusal guards against accidents**, not against the key's holder. It
   stops an exportable key from being paired with a handle meant for a non-exportable one. The
@@ -148,18 +148,15 @@ closure; `JSON.stringify(handle)` is `{}`.
   private browsing lose it. Rotating the pair means building a new handle (the public key is a
   snapshot).
 - **Not hardware-backed.** WebCrypto keys are browser-managed software keys with no attestation.
-- **Retry key generation on WebKit for Linux.** WebKit 27.2 on Linux rejects about 1% of
-  Ed25519 `generateKey` calls with an `OperationError` (measured: 19 of 2000; P-256: 0 of 2000).
-  Generating the pair is your code, so retry that error a few times.
+- **Retry WebKit key generation.** Retry an Ed25519 `OperationError` a bounded number of times
+  as the example above shows. See [runtime details](../topics/compatibility.md#runtime-details).
 - **Other realms.** A key generated in a same-origin iframe, or generated in a dedicated worker
   and posted to the page, is accepted (the getters brand-check; there is no `instanceof` test); the
   browser lanes test both. Deno cannot hand a `CryptoKey` across realms: its structured clone of a
   `CryptoKey` is not a usable key, so generate keys where you sign.
 - **Harden the page that holds a key:** the strict Content Security Policy described in
-  [Browsers, Deno, Bun and workers](../topics/compatibility.md), Trusted Types, Subresource
+  [Compatibility](../topics/compatibility.md), Trusted Types, Subresource
   Integrity, a minimal dependency set, and a dedicated origin for key use. In-page verification
   stays display-only.
 
-Ed25519 in WebCrypto needs Chrome 137, Firefox 129 or Safari 17 or later; ECDSA P-256 is
-everywhere. CI exercises the factories in Chromium, Firefox and WebKit on Linux, Node, Deno and
-Bun. Linux WebKit is evidence for that WebKit build only, not for Safari's WebCrypto.
+See [Compatibility](../topics/compatibility.md) for the runtime and browser requirements.

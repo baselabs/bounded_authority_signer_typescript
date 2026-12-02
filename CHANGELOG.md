@@ -5,7 +5,15 @@ category: Package policies
 
 # Changelog
 
-## Unreleased
+This changelog records package changes for signer users planning an upgrade.
+
+## [Unreleased]
+
+### Changed
+
+- Group the TypeDoc guides by reader task and collect runtime support and security floors in
+  [Compatibility](docs/topics/compatibility.md). Ship the guides and Deno notebooks
+  in the package under their new paths.
 
 - Require verifier `^3.0.0` and use it in the install examples and notebook checks. The verifier's
   succession API now takes signed compacts and separate expected contexts.
@@ -15,7 +23,7 @@ category: Package policies
   SHA-512 instead of failing the publish run; `published-notebooks` runs only when npm serves the
   inspected bytes.
 - Use `baselabs_bounded_authority_protocol_signer-v<version>` for new releases.
-  Releases through 2.0.1 keep their existing tags.
+  Releases through 2.0.1 keep their existing `v<version>` tags.
 
 ## [2.1.0] (2026-11-28)
 
@@ -63,7 +71,7 @@ integrator guides, notebooks and packaged docs.
 - Move the Node compatibility lane to 24.22.3, in step with the verifier.
 - Resume held npm publication only when the served SHA-512 and archive bytes match; refuse
   deprecated, changed or pending staged versions. Preserve inspected archives and checksums
-  as `release-assets` for infra's GitHub release and document registry provenance verification.
+  as `release-assets` for the GitHub release and document registry provenance verification.
 - Check the released API reference in Pages, after infra tags the release, instead of in publication.
 
 - Use one strict tool-version reader for workflow installation and runtime checks, including
@@ -141,7 +149,7 @@ installable and is not deprecated.
   minor; a package major is not a contract-major); a "Float-tagged integral selector values"
   section with an executable sample of the erratum-6 refusal on all three grant signers; a "Keys in
   a KMS or HSM" recipe (a cloud KMS's DER ECDSA signature to the raw `r || s` an ES256 handle
-  returns, the public key from its DER `SubjectPublicKeyInfo`), executed by the README harness with
+  returns, the public key from its DER `SubjectPublicKeyInfo`), executed by the README sample runner with
   a real P-256 key that returns DER. The Install section no longer says `main` is the release;
   unreleased behavior is marked **unreleased**. The per-release notes (0.3.x to 0.6.0) left the
   README; their content is in the entries below. The bundle-size figures are remeasured.
@@ -234,7 +242,7 @@ resolution (one error code changes).
   `signing_failed`). The ES256 handle returns WebCrypto's raw `r || s` unchanged, high-`s`
   included; the shared v3 tail normalizes it exactly as for a caller-written handle. The handle
   is frozen, its own keys are exactly its methods, and the private `CryptoKey` lives only in its
-  closure. `sign()` takes a same-realm `Uint8Array` (the signers always pass one).
+  closure. `sign()` takes a `Uint8Array` from the library's JavaScript context (the signers always pass one).
 - README section "WebCrypto key handles" with the threat model: non-extractable stops export,
   not use; one key per purpose; non-extractable is a browser property only (on Node and Bun,
   `KeyObject.from(key).export()` returns the private key to any code in the process; Deno

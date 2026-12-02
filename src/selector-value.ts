@@ -21,7 +21,9 @@ type ValuedSelector =
   | { readonly kind: "one_of"; readonly values: readonly Tagged[] }
   | { readonly kind: "equals" | "lte" | "gte"; readonly value: Tagged };
 
-/** True when an `equals` value, `one_of` member, or `lte`/`gte` bound holds a float-tagged integral number. */
+/** True when an `equals` value, `one_of` member, or `lte`/`gte` bound holds a float-tagged integral number.
+ * @internal
+ */
 export function selectorsHoldIntegralFloat(operations: readonly { readonly selectors: readonly ValuedSelector[] }[]): boolean {
   return operations.some((op) => op.selectors.some((s) => {
     if (s === "all" || s.kind === "all") return false;

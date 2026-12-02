@@ -1,9 +1,11 @@
 ---
 title: "Glossary"
-category: Guides
+category: Topics
 ---
 
 # Glossary
+
+These terms describe the artifacts, roles and key interfaces used throughout the signer guides.
 
 | Term | Meaning |
 |---|---|

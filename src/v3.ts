@@ -40,6 +40,7 @@ const VERSION = 3;
 
 // The v3 request-digest domain separator is `BAP3-REQUEST\0` (spec/bap-v3.md §2;
 // REQ3-SIGNING-digest-prefix). Exact ASCII including the final zero byte.
+/** @internal */
 export const V3_REQUEST_PREFIX = new Uint8Array([
   0x42, 0x41, 0x50, 0x33, 0x2d, 0x52, 0x45, 0x51, 0x55, 0x45, 0x53, 0x54, 0x00, // "BAP3-REQUEST\0"
 ]);
@@ -48,8 +49,11 @@ export const V3_REQUEST_PREFIX = new Uint8Array([
 // (spec/bap-v3.md §5; REQ3-BOUNDS-fixed-widths). They are not
 // read from the shared Bounds row (whose `public_key_bytes: 32` stays inert
 // for v3 and is never read as a v3 width).
+/** @internal */
 export const P256_COORDINATE_BYTES = 32;
+/** @internal */
 export const RAW_PUBLIC_KEY_BYTES = 65;   // 0x04 || x || y (uncompressed SEC1)
+/** @internal */
 export const RAW_SIGNATURE_BYTES = 64;    // r || s, fixed-width 32 each
 
 // The all-zero 32-byte hash: sequence-0 anchor chain hash (the v1 genesis rule
@@ -131,6 +135,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 // ---------------------------------------------------------------------------
 // The EC JWK and the RFC 7638 EC thumbprint (spec/bap-v3.md §3.1).
 
+/** @internal */
 export interface EcPublicJwk {
   readonly crv: "P-256";
   readonly kty: "EC";
@@ -142,7 +147,9 @@ export interface EcPublicJwk {
 const P256_PRIME = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;
 const P256_B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn;
 
-/** The on-curve check the profile owns (REQ3-KEY-point-on-curve): y² ≡ x³ − 3x + b (mod p), 0 ≤ x,y < p. */
+/** The on-curve check the profile owns (REQ3-KEY-point-on-curve): y² ≡ x³ − 3x + b (mod p), 0 ≤ x,y < p.
+ * @internal
+ */
 export function isOnCurveP256(x: Uint8Array, y: Uint8Array): boolean {
   if (x.length !== P256_COORDINATE_BYTES || y.length !== P256_COORDINATE_BYTES) return false;
   let bx = 0n;
@@ -155,7 +162,9 @@ export function isOnCurveP256(x: Uint8Array, y: Uint8Array): boolean {
   return lhs === rhs;
 }
 
-/** The 65-byte uncompressed SEC1 point `0x04 || x || y` → the EC JWK (REQ3-KEY-uncompressed-sec1; REQ3-HEADER-proof-jwk). */
+/** The 65-byte uncompressed SEC1 point `0x04 || x || y` → the EC JWK (REQ3-KEY-uncompressed-sec1; REQ3-HEADER-proof-jwk).
+ * @internal
+ */
 export function ecJwkFromRawPublicKey(raw: Uint8Array): EcPublicJwk {
   if (raw.length !== RAW_PUBLIC_KEY_BYTES || raw[0] !== 0x04)
     fail("v3 ec_jwk: uncompressed SEC1 point");
@@ -172,6 +181,7 @@ export function ecJwkFromRawPublicKey(raw: Uint8Array): EcPublicJwk {
 
 // The RFC 7638 preimage over exactly the four required EC members in
 // lexicographic order (REQ3-HEADER-thumbprint).
+/** @internal */
 export function ecThumbprintPreimage(raw: Uint8Array): Uint8Array {
   const jwk = ecJwkFromRawPublicKey(raw);
   const members = new Map<string, Tagged>([
@@ -183,12 +193,16 @@ export function ecThumbprintPreimage(raw: Uint8Array): Uint8Array {
   return jcsEncode({ t: "object", v: members }, MAXIMUM_BOUNDS);
 }
 
-/** RFC 7638 EC thumbprint, raw 32-byte digest. */
+/** RFC 7638 EC thumbprint, raw 32-byte digest.
+ * @internal
+ */
 export function ecThumbprintRaw(raw: Uint8Array): Uint8Array {
   return sha256(ecThumbprintPreimage(raw));
 }
 
-/** Return the RFC 7638 EC thumbprint as unpadded base64url for `cnf.jkt`. */
+/** Return the RFC 7638 EC thumbprint as unpadded base64url for `cnf.jkt`.
+ * @internal
+ */
 export function ecThumbprint(raw: Uint8Array): string {
   return utf8Str(base64urlEncode(ecThumbprintRaw(raw)));
 }
@@ -226,6 +240,7 @@ function countTaggedNodes(v: Tagged): number {
   }
 }
 
+/** @internal */
 export function v3RequestDigest(operation: string, castArguments: Tagged, bounds?: Bounds): Uint8Array {
   const b = guardBounds(bounds ?? MAXIMUM_BOUNDS);
   const opBytes = strUtf8(operation);
@@ -301,6 +316,7 @@ export interface V3OperationInput {
   readonly selectors: readonly V3SelectorInput[];
 }
 
+/** @internal */
 export interface GrantProducerV3 {
   readonly keyId: string;
   readonly issuer: string;
@@ -313,6 +329,7 @@ export interface GrantProducerV3 {
   readonly operations: readonly V3OperationInput[];
 }
 
+/** @internal */
 export interface ProofProducerV3 {
   readonly holderPublicKey: Uint8Array; // 65-byte uncompressed SEC1
   readonly proofId: string;
@@ -326,6 +343,7 @@ export interface ProofProducerV3 {
   readonly nonce?: string;
 }
 
+/** @internal */
 export interface BoundaryAnchorProducerV3 {
   readonly anchorId: string;
   readonly anchoredAt: number;
@@ -336,6 +354,7 @@ export interface BoundaryAnchorProducerV3 {
   readonly publicKey: Uint8Array; // 65-byte uncompressed SEC1
 }
 
+/** @internal */
 export interface KeyTransitionProducerV3 {
   readonly transitionId: string;
   readonly chainId: string;
@@ -346,8 +365,10 @@ export interface KeyTransitionProducerV3 {
   readonly nextPublicKey: Uint8Array; // 65 bytes
 }
 
+/** @internal */
 export type V3SigningInputKind = "grant" | "proof" | "boundary_anchor" | "key_transition";
 
+/** @internal */
 export interface V3SigningInput {
   readonly kind: V3SigningInputKind;
   readonly protectedSegment: Uint8Array; // ASCII base64url text
@@ -451,6 +472,7 @@ function checkNode(v: Tagged, depth: number, b: Bounds): void {
 // ---------------------------------------------------------------------------
 // 1. grant_signing_input.
 
+/** @internal */
 export function grantSigningInput(grant: GrantProducerV3, bounds?: Bounds): Result<V3SigningInput> {
   return trying(() => {
     if (grant === null || typeof grant !== "object") fail("v3 grant_signing_input: object");
@@ -526,6 +548,7 @@ function buildGrantPayload(grant: GrantProducerV3, b: Bounds): Map<string, Tagge
 // 2. proof_signing_input (standard profile only; the local-loopback
 // application proof profile is contract-major-1-bound and exposes no v3 form).
 
+/** @internal */
 export function proofSigningInput(proof: ProofProducerV3, bounds?: Bounds): Result<V3SigningInput> {
   return trying(() => {
     if (proof === null || typeof proof !== "object") fail("v3 proof_signing_input: object");
@@ -619,6 +642,7 @@ function scanCompactShape(input: Uint8Array, b: Bounds): void {
 // ---------------------------------------------------------------------------
 // 3. boundary_anchor_signing_input.
 
+/** @internal */
 export function boundaryAnchorSigningInput(anchor: BoundaryAnchorProducerV3, bounds?: Bounds): Result<V3SigningInput> {
   return trying(() => {
     if (anchor === null || typeof anchor !== "object") fail("v3 anchor_signing_input: object");
@@ -662,6 +686,7 @@ export function boundaryAnchorSigningInput(anchor: BoundaryAnchorProducerV3, bou
 // ---------------------------------------------------------------------------
 // 4. key_transition_signing_input.
 
+/** @internal */
 export function keyTransitionSigningInput(t: KeyTransitionProducerV3, bounds?: Bounds): Result<V3SigningInput> {
   return trying(() => {
     if (t === null || typeof t !== "object") fail("v3 transition_signing_input: object");
@@ -717,6 +742,7 @@ export function keyTransitionSigningInput(t: KeyTransitionProducerV3, bounds?: B
 //    produced compacts against; the crypto-level signature pinning in the test
 //    tree stays on as byte-level composition evidence.
 
+/** @internal */
 export function assembleCompact(input: V3SigningInput, signature: Uint8Array, bounds?: Bounds): Result<Uint8Array> {
   return trying(() => {
     const b = guardBounds(bounds ?? MAXIMUM_BOUNDS);

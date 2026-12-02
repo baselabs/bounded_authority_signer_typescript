@@ -1,11 +1,12 @@
 ---
 title: "Executable notebooks"
-category: Notebooks
+category: Tutorials
 ---
 
 # Executable notebooks
 
-To use a notebook, install Deno, run `deno jupyter --install`, and open the file in a Jupyter
+These notebooks walk developers through signing and independently verifying protocol artifacts.
+Use a [qualified Deno version](../topics/compatibility.md), run `deno jupyter --install`, and open the file in a Jupyter
 front end such as JupyterLab or VS Code. Select **Deno**, then Run All in a fresh kernel.
 The exact published npm imports and saved outputs are visible in each notebook on GitHub.
 
@@ -15,5 +16,3 @@ The exact published npm imports and saved outputs are visible in each notebook o
 - [Local loopback](notebooks/local-loopback.ipynb)
 - [Anchors and key transitions](notebooks/anchors-and-transitions.ipynb)
 - [Content assertions and action approvals](notebooks/content-signing.ipynb)
-
-Maintainers: notebook checks are described in [Contributing](../../CONTRIBUTING.md).

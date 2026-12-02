@@ -1,11 +1,13 @@
 ---
 title: "Security for integrators"
-category: Guides
+category: Topics
 ---
 
 # Security for integrators
 
-Read [SECURITY.md](../../SECURITY.md) for reporting and supported package lines.
+This page describes the trust boundaries for developers who deploy signing clients and receiving
+services. Use the [security policy](../../SECURITY.md) to report a vulnerability.
+
 Never send a caller's verified facts as execution authority. A trusted resource or authority runtime
 must accept raw credentials and reconstruct the expected method, URI, invocation ID, operation
 and typed arguments from the actual request. It selects trusted issuer keys, checks live revocation,

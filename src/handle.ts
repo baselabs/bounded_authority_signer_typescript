@@ -56,7 +56,6 @@ export interface AtomicSigningIdentity extends AtomicKeyIdentity {
  * - `keyIdentity()`: required by the anchor and key-transition signers.
  * - `signingIdentity()`: required by the grant signers, with `role: "issuer"`.
  *
- * @see https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/key-custody.md
  * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/key-custody.md)
  */
 export interface KeyHandle {
@@ -75,8 +74,7 @@ export interface KeyHandle {
 /**
  * The closed set of signer error codes. No error carries key material, nonce values or report content.
  *
- * @see https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/errors.md
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/key-custody.md)
+ * @see [Diagnose signing errors](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/errors.md)
  */
 export type SignerErrorCode =
   | "invalid_report"
@@ -102,7 +100,9 @@ export type SignerResult<T> = {
   readonly error: SignerErrorCode
 };
 
+/** @internal */
 export const ok = <T>(value: T): SignerResult<T> => ({ ok: true, value });
+/** @internal */
 export const err = <T = never>(error: SignerErrorCode): SignerResult<T> => ({ ok: false, error });
 
 // --- resolution: every read of a handle happens inside one try, and what comes back is a COPY ---
@@ -117,11 +117,13 @@ export const err = <T = never>(error: SignerErrorCode): SignerResult<T> => ({ ok
 
 /** A key check over the library's own copy (width, and for Ed25519 the verifier's acceptability).
  * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/key-custody.md)
+ * @internal
  */
 export type KeyCheck = (key: Uint8Array) => boolean;
 
 // Action approvals require the verifier's enrollment rule: canonical on-curve encoding,
 // outside the small-order set and in the prime-order subgroup.
+/** @internal */
 export function ed25519Key(key: Uint8Array, forApproval = false): boolean {
   return forApproval ? torsionFree(key) : acceptablePublicKey(key);
 }
@@ -138,9 +140,11 @@ const isKeyId = (v: unknown): v is string => typeof v === "string" && v.length >
 /**
  * An OWN data property's value, or undefined: never an inherited property (a polluted Object.prototype
  * cannot supply a role or a key id) and never a getter's result.
+ * @internal
  */
 export const ownValue = (object: object, key: string): unknown => Object.getOwnPropertyDescriptor(object, key)?.value;
 
+/** @internal */
 export async function resolveKeyWith(read: () => unknown, check: KeyCheck): Promise<Uint8Array | undefined> {
   try {
     return copyKey(await read(), check);
@@ -149,6 +153,7 @@ export async function resolveKeyWith(read: () => unknown, check: KeyCheck): Prom
   }
 }
 
+/** @internal */
 export async function resolveIdentityWith(read: () => unknown, check: KeyCheck): Promise<AtomicKeyIdentity | undefined> {
   try {
     const snap: unknown = await read();
@@ -163,7 +168,9 @@ export async function resolveIdentityWith(read: () => unknown, check: KeyCheck):
   }
 }
 
-/** The issuer-role gate: grants require an issuer-role identity resolved atomically. */
+/** The issuer-role gate: grants require an issuer-role identity resolved atomically.
+ * @internal
+ */
 export async function resolveIssuerWith(read: () => unknown, check: KeyCheck): Promise<AtomicKeyIdentity | undefined> {
   try {
     const snap: unknown = await read();
@@ -179,22 +186,27 @@ export async function resolveIssuerWith(read: () => unknown, check: KeyCheck): P
   }
 }
 
+/** @internal */
 export function resolvePublicKey(handle: KeyHandle): Promise<Uint8Array | undefined> {
   return resolveKeyWith(() => handle.publicKey(), ed25519Key);
 }
 
+/** @internal */
 export function resolveKeyIdentity(handle: KeyHandle): Promise<AtomicKeyIdentity | undefined> {
   return resolveIdentityWith(() => handle.keyIdentity?.(), ed25519Key);
 }
 
+/** @internal */
 export function resolveIssuerIdentity(handle: KeyHandle): Promise<AtomicKeyIdentity | undefined> {
   return resolveIssuerWith(() => handle.signingIdentity?.(), ed25519Key);
 }
 
 // --- events: a listener is caller code too; its exceptions are swallowed, never change a result ---
 
+/** @internal */
 export type Phase = "start" | "stop" | "error";
 
+/** @internal */
 export function emitter<K extends string>(opts: unknown, kind: K): (phase: Phase) => void {
   return (phase) => {
     try {

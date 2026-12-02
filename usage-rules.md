@@ -5,29 +5,73 @@ category: Package policies
 
 # Signer usage rules
 
-- Import from `@bounded-authority-protocol/signer`; deep paths are closed.
-- Pair `@bounded-authority-protocol/signer@2.1.0` with `@bounded-authority-protocol/verifier@3.0.0` in examples. Choose a wire major explicitly at both ends.
-- Keep private key bytes in caller-owned custody; give the package a handle, public keys and signatures.
-- Content signers use a captured custody version. Approval signing requires its assigned approver role.
-- Ed25519 approval signing requires a canonical public key in the prime-order subgroup, excluding the identity.
-- Grants require an atomic issuer-role signing identity; role is not externally trusted authority.
-- Ed25519 uses 32-byte public keys and 64-byte signatures. ES256 uses 65-byte uncompressed P-256
-  public keys and 64-byte raw `r || s`. Convert DER in the custody implementation.
-- Never bypass a wrong-key or weak-key refusal. Build a new handle on rotation.
-- Integral selector numbers use `int`; non-integral numbers use `float`.
-- Pass the actual method, canonical target URI, operation, invocation ID and typed arguments.
-- Check `ok` on every result. Errors contain no partial artifact. Never log compacts or secrets.
-- Select loopback explicitly and supply its server-issued nonce and literal loopback target.
-- Use verified facts only as input to the host's trust, policy, revocation and atomic replay checks.
-- Browser verification is display-only. Non-extractable keys can still be used by scripts in their origin.
-- The host owns retries, transport, deadlines, storage, key lifecycle, authorization and effects.
+Follow these rules when writing TypeScript that signs Bounded Authority Protocol artifacts.
+Check [Compatibility](docs/topics/compatibility.md) for package versions and runtime requirements.
 
-See [guides](README.md#documentation), [security](SECURITY.md) and [upgrading](docs/how-to/upgrading.md).
+## Choose the wire major at both ends
 
-Candidate notebook and consumer journeys install this repository's package from the packed candidate.
-`publish.yml` waits up to ten minutes in the upload job for npm to serve the exact inspected
-archive. A stage still pending ends the run with job output `publication=staged` and
-its SHA-512, distinct from a failure; approve it and dispatch the same commit to read it back.
-The keyless `published-notebooks` job runs only after byte-for-byte registry read-back succeeds.
-A maintainer can run `pnpm notebooks:published` and `pnpm docs:checks:published` on demand
-once that version is available. The upload job and its environment gate are separate.
+Import from the package root. Use the signing and verification functions for the same
+[contract major](docs/topics/contract-majors.md). The local-loopback profile requires explicit
+selection, a server-issued nonce and a literal loopback target.
+
+<!-- readme-sample: types -->
+```ts
+// Correct: use the root export for a major-3 proof.
+import { signV3Report } from "@bounded-authority-protocol/signer";
+
+// Incorrect: import the same signer through an internal file.
+// @ts-expect-error Package subpaths are closed.
+import { signV3Report as internalSigner } from "@bounded-authority-protocol/signer/dist/src/apiV3.js";
+```
+
+## Keep keys in caller-owned custody
+
+Pass a [key handle](docs/topics/key-custody.md) with public facts and a signing method. Return
+the suite's raw signature from custody. Use an atomic issuer-role identity for grants and the
+assigned approver role and captured key version for approvals. Use a canonical prime-order
+Ed25519 key other than the identity for approvals. Rebuild handles on rotation and treat a
+weak-key or wrong-key error as a refusal.
+
+<!-- readme-sample: types -->
+```ts
+import { signGrant, type GrantInput, type KeyHandle } from "@bounded-authority-protocol/signer";
+
+export function issue(input: GrantInput, issuer: KeyHandle) {
+  // Correct: ask caller-owned custody to sign.
+  return signGrant(input, issuer);
+}
+
+export function issueIncorrectly(input: GrantInput, privateBytes: Uint8Array) {
+  // Incorrect: pass private key bytes to the signer.
+  // @ts-expect-error The signer takes a KeyHandle.
+  return signGrant(input, privateBytes);
+}
+```
+
+## Bind the actual request and handle refusals
+
+Pass the actual method, canonical URI, operation, invocation ID and typed arguments. Tag
+integral selector numbers `int` and fractional numbers `float`. Check `ok` before using a
+result. Keep compacts and sensitive inputs out of logs.
+
+<!-- readme-sample: types -->
+```ts
+import { signReport, type KeyHandle, type ReportInput } from "@bounded-authority-protocol/signer";
+
+export async function readyProof(request: ReportInput, holder: KeyHandle) {
+  const result = await signReport(request, holder);
+  // Incorrect: access a proof before checking the result.
+  // @ts-expect-error A refusal carries no artifact.
+  const unchecked = result.value.proof;
+  // Correct: branch on the discriminator.
+  if (!result.ok) throw new Error(result.error);
+  return result.value.proof;
+}
+```
+
+## Leave admission and effects to the host
+
+Use [verified facts](docs/topics/concepts.md) as input to the host's trust, policy, revocation and
+atomic replay checks. Treat browser verification as display-only. A script that can reach a
+non-extractable key can still use it. Keep deadlines, retries, transport, storage and key lifecycle
+in the host.

@@ -1,4 +1,11 @@
+---
+title: "Intellectual property"
+category: Package policies
+---
+
 # Intellectual property
+
+This page describes the signer's license and trademark terms for contributors and users.
 
 **Steward.** BaseLabs Holdings LLC is the steward of this repository
 and holds the copyright in the work it contributes. Contributors keep the

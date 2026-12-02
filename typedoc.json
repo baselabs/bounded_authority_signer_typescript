@@ -5,8 +5,7 @@
   "readme": "README.md",
   "includeVersion": true,
   "navigationLinks": {
-    "Playground": "https://baselabs.github.io/bounded_authority_signer_typescript/",
-    "Guide": "https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/tutorials/getting-started.md"
+    "Playground": "https://baselabs.github.io/bounded_authority_signer_typescript/"
   },
   "validation": {
     "notDocumented": true,
@@ -17,30 +16,29 @@
   "sourceLinkTemplate": "https://github.com/baselabs/bounded_authority_signer_typescript/blob/{gitRevision}/{path}#L{line}",
   "projectDocuments": [
     "docs/tutorials/getting-started.md",
+    "docs/tutorials/notebooks.md",
     "docs/topics/concepts.md",
-    "docs/topics/api-overview.md",
     "docs/topics/contract-majors.md",
     "docs/topics/contract-major-2.md",
     "docs/topics/contract-major-3.md",
     "docs/topics/key-custody.md",
+    "docs/topics/compatibility.md",
+    "docs/topics/security.md",
+    "docs/topics/telemetry.md",
+    "docs/topics/api-overview.md",
+    "docs/topics/cheatsheet.md",
+    "docs/topics/faq.md",
+    "docs/topics/glossary.md",
     "docs/how-to/content-signing.md",
     "docs/how-to/webcrypto.md",
     "docs/how-to/remote-custody.md",
     "docs/how-to/local-loopback.md",
     "docs/how-to/rotate-keys.md",
-    "docs/topics/compatibility.md",
-    "docs/topics/security.md",
     "docs/how-to/operations.md",
-    "docs/topics/telemetry.md",
-    "docs/how-to/errors.md",
     "docs/how-to/recipes.md",
     "docs/how-to/test-your-integration.md",
+    "docs/how-to/errors.md",
     "docs/how-to/upgrading.md",
-    "docs/topics/faq.md",
-    "docs/topics/glossary.md",
-    "docs/topics/cheatsheet.md",
-    "docs/guides/qualification.md",
-    "docs/tutorials/notebooks.md",
     "usage-rules.md",
     "CONTRIBUTING.md",
     "IPR.md",
@@ -62,6 +60,9 @@
   ],
   "categorizeByGroup": false,
   "categoryOrder": [
+    "Tutorials",
+    "How-to",
+    "Topics",
     "Grant and proof, major 1",
     "Grant and proof, major 2",
     "Grant and proof, major 3",
@@ -70,7 +71,14 @@
     "Anchors and transitions, major 2",
     "Anchors and transitions, major 3",
     "Key custody",
+    "Content assertions",
+    "Action approvals",
+    "Package policies",
     "*"
   ],
-  "sortEntryPoints": false
+  "sortEntryPoints": false,
+  "navigation": {
+    "includeCategories": true
+  },
+  "excludeInternal": true
 }

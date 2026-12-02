@@ -1,10 +1,11 @@
 ---
 title: "Anchor a chain and rotate its key"
-category: Guides
+category: How-to
 ---
 
 # Anchor a chain and rotate its key
 
+Use this guide to sign chain checkpoints and key handovers when you operate a bounded audit log.
 
 A boundary anchor signs a checkpoint of a hash chain (an audit log, for example): its id, sequence
 number and hash at that sequence. A key transition, signed by the current key, names the key that

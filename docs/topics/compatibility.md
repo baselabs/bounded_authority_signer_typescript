@@ -1,23 +1,52 @@
 ---
-title: "Browsers, Deno, Bun and workers"
-category: Guides
+title: "Compatibility"
+category: Topics
 ---
 
-# Browsers, Deno, Bun and workers
+# Compatibility
 
+This page helps signer integrators choose their runtime, verifier release and signing suite.
+The signer is ESM-only. Package versions follow SemVer and wire majors follow the
+[protocol's wire contract](contract-majors.md).
 
-The package is ESM-only, has no side effects on import (`"sideEffects": false`), and uses no
-Node API: no `node:*` module, no `Buffer`, no `process`. Every cryptographic operation it
-performs itself (the post-sign verify, SHA-256) comes from the verifier package, which picks
-its own backend through its `"imports"` conditions, so a browser bundle, Deno and Bun get the
-verifier's pure-JavaScript portable backend and Node.js keeps `node:crypto`:
+## Package versioning
 
-| Runtime | Verifier `BACKEND_ID` |
-|---|---|
-| Node.js (default conditions) | `"node"` |
-| Node.js with `--conditions=bap-portable` | `"portable"` |
-| Deno, Bun | `"portable"` |
-| Browsers and bundlers targeting them, workers | `"portable"` |
+A package major marks a breaking API change. A protocol soundness repair ships as a package
+minor when it only rejects inputs a conforming producer cannot emit and preserves every
+certified corpus verdict. See the [protocol governance policy](https://github.com/baselabs/bounded_authority_protocol/blob/main/documentation/topics/project/governance.md#soundness-repairs)
+for the conditions. Select the wire major independently of the package version.
+
+## Packages and runtimes
+
+| Package or runtime | Supported range or qualification lane | Floor | Reason |
+|---|---|---|---|
+| Signer | Current npm `latest` release line | 2.1.0 for content assertions and action approvals | Fixes land on the current line. See the [security floors](#security-floors) for older installations. |
+| Verifier | `^3.0.0` | 3.0.0 | Supplies the protocol producers and verification used by the signer, including content assertions and approvals. |
+| Node.js | `>=22` (ESM) | 22 | The package declares this engine floor and qualifies under both verifier backends. |
+| Deno | Qualified at 2.5.6 | 2.5.6 is the tested baseline | Uses the portable verifier backend. Use a WebCrypto handle for ES256. |
+| Bun | Qualified at 1.3.14 | 1.3.14 is the tested baseline | Uses the portable verifier backend. The runtime lane exercises WebCrypto and caller-owned handles. |
+| Browsers and workers, caller-owned handles | Chromium, Firefox and WebKit via Playwright on Linux | No browser-version floor is declared for the package | The portable backend avoids Node APIs and runs under the CSP below. |
+| Browsers and workers, Ed25519 WebCrypto handles | Secure contexts with Ed25519 WebCrypto | Chrome 137, Edge 137, Firefox 129, Safari 17 | The factory needs Ed25519 key generation, signing and public-key export. |
+| Browsers and workers, ES256 WebCrypto handles | Secure contexts with P-256 WebCrypto | P-256 support for key generation, signing and public-key export | The factory uses WebCrypto ECDSA. |
+
+The Deno and Bun baselines are qualified versions. Linux WebKit results cover that engine build.
+Check Safari and other deployment engines against their own WebCrypto capabilities.
+[WebCrypto compatibility data](https://github.com/mdn/browser-compat-data/blob/main/api/SubtleCrypto.json)
+
+## Security floors
+
+| Affected signer versions | Floor | Reason |
+|---|---|---|
+| Before 0.4.0 | 0.4.0 | These npm releases are deprecated. See [GHSA-wxxg-7cx6-m8qj](https://github.com/baselabs/bounded_authority_signer_typescript/security/advisories/GHSA-wxxg-7cx6-m8qj) for small-order and noncanonical Ed25519 keys. |
+| Before 2.0.0 | 2.0.0 | A grant can contain an integral selector value encoded as a float. The verifier reads it as an integer. Affected releases stay installable. Protocol [erratum 6](https://github.com/baselabs/bounded_authority_protocol/blob/main/documentation/topics/project/errata.md) records the soundness repair. |
+
+Move earlier integrations to the current line using the [upgrading guide](../how-to/upgrading.md).
+
+## Backend selection
+
+The verifier selects its own backend through its package import conditions. Node defaults to
+`"node"` and selects `"portable"` with `--conditions=bap-portable`. Deno, Bun, browsers and
+workers use `"portable"`.
 
 <!-- readme-sample: run -->
 ```ts
@@ -33,27 +62,18 @@ console.log("verifier backend recognized");
 verifier backend recognized
 ```
 
-The signer never touches private-key bytes: signing is always a handle's `sign()`, wherever and
-however that handle is implemented. The only WebCrypto it uses is in the
-[WebCrypto key handles](../how-to/webcrypto.md): `crypto.subtle.sign` with your
-non-extractable `CryptoKey`, and `exportKey("raw")` of the public key.
+## Runtime details
 
-In Deno, Bun and browsers, build handles with the [WebCrypto key handles](../how-to/webcrypto.md). The
-`node:crypto` handle in the getting-started guide is a Node.js pattern: Deno's Node
-compatibility layer (checked with Deno 2.5.6) returns DER from `sign()` for a P-256 key whatever
-`dsaEncoding` asks for, and the signer refuses a DER signature.
+Deno's Node compatibility layer returns DER for P-256 even when the caller asks for
+`ieee-p1363`. Use the [WebCrypto factories](../how-to/webcrypto.md) on Deno, Bun and the web.
+The `node:crypto` handle in the [tutorial](../tutorials/getting-started.md) is for Node.js.
 
-**In-page verification is display-only, never a trust decision.** If a page signs and then
-verifies an envelope (as the playground does), that result is for showing to a person. It
-must not authorize anything, feed a trust decision, or be sent anywhere as evidence of
-authority: the page's own scripts, browser extensions and injected code share its origin and
-can change both the inputs and the answer. The trusted decision stays with the host runtime
-that holds the trusted keys.
+The package runs under `default-src 'none'; script-src 'self'; connect-src 'self'` with no
+`'unsafe-eval'`. The default `proofId` uses `crypto.randomUUID()`, available in browser secure
+contexts such as HTTPS or localhost. Pass `proofId` explicitly on plain HTTP to avoid
+`producer_error`. See [integration security](security.md) for the browser trust boundary.
 
-The package works under a strict Content Security Policy (`default-src 'none'; script-src
-'self'; connect-src 'self'`, no `'unsafe-eval'`): it uses no `eval`, no `Function` constructor
-and no dynamic `import()`. The default `proofId` comes from `crypto.randomUUID()`, which
-browsers provide only in a secure context (HTTPS or `localhost`). On a plain-HTTP page, pass
-`proofId` explicitly; without it the report signers return the closed `producer_error`.
-
-Run `pnpm size` for measured bundle sizes and enforced limits.
+On the qualified Linux WebKit 27.2 build, Ed25519 key generation returned `OperationError` in 19
+of 2,000 attempts, compared with zero for P-256. The [WebCrypto guide](../how-to/webcrypto.md)
+shows how to retry key generation. Node 24 emits a deprecation warning when
+`KeyObject.from(key).export()` exports a non-extractable private key.

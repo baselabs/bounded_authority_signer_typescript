@@ -1,15 +1,15 @@
 ---
 title: "Quickstart"
-category: Guides
+category: Tutorials
 ---
 
 # Quickstart
 
+Follow this tutorial to sign your first grant and request proof, then check the envelope as a
+receiving service. The example grants an agent read access to one repository.
 
-An issuer grants an agent read access to one repository; the agent proves one request; the
-resource server verifies it. You need Node.js 22 or later. In an empty directory, create an ES
-module project (the examples use top-level `await`), install both packages, and install
-[tsx](https://www.npmjs.com/package/tsx) to run TypeScript:
+Create an ESM project in an empty directory. Use a [supported Node.js runtime](../topics/compatibility.md)
+and install [tsx](https://www.npmjs.com/package/tsx) to run the TypeScript.
 
 <!-- readme-sample: setup -->
 ```bash
@@ -128,10 +128,5 @@ Every signer returns `{ ok: true, value }` or `{ ok: false, error }`; check `ok`
 
 ## Guided notebooks
 
-See the [Deno notebook launch instructions](notebooks.md) and these complete journeys:
-
-- [Grant and proof](notebooks/grant-and-proof.ipynb)
-- [Bounded selectors es256](notebooks/bounded-selectors-es256.ipynb)
-- [Key custody](notebooks/key-custody.ipynb)
-- [Local loopback](notebooks/local-loopback.ipynb)
-- [Anchors and transitions](notebooks/anchors-and-transitions.ipynb)
+For the same flow with WebCrypto keys or examples of other wire profiles, open the
+[executable notebooks](notebooks.md).

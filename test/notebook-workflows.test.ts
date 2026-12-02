@@ -61,7 +61,7 @@ test("one keyless job checks the exact published version after the upload", () =
   const order = ["name: Check out source", "uses: ./.github/actions/notebook-tools",
     "run: pnpm notebooks:published", "run: pnpm docs:checks:published"].map((step) => job.indexOf(step));
   assert.ok(order.every((position, index) => position >= 0 && (index === 0 || position > order[index - 1]!)));
-  assert.doesNotMatch(job, /ls-remote|refs\/tags/, "post-upload checks must not wait for infra's tag");
+  assert.doesNotMatch(job, /ls-remote|refs\/tags/, "post-upload checks must not wait for the release tag");
   const pages = read(".github/workflows/pages.yml");
   assert.match(pages, /run: pnpm site\n/);
   const pipeline = read("tools/build-site.mjs");
@@ -214,14 +214,13 @@ test("the finishing run retains all consumer release assets, including while app
   assert.match(assets, /path: \|\n            artifacts\/package\.tgz\n            artifacts\/SHA256SUMS\n/);
   assert.match(assets, /if-no-files-found: error/);
   assert.doesNotMatch(publication, /gh release|softprops\/action-gh-release|tags:/);
-  for (const file of ["README.md", "SECURITY.md"]) {
-    const guide = read(file);
-    assert.match(guide, /npm registry provenance/);
-    assert.match(guide, /\[GitHub release\]\(https:\/\/github\.com\/baselabs\/[^)]+\/releases\)/);
-    assert.match(guide, /`v<version>`/);
-    assert.match(guide, /`baselabs_bounded_authority_protocol_signer-v<version>`/);
-    assert.match(guide, /sha256sum --check SHA256SUMS/);
-  }
+  const policy = read("SECURITY.md");
+  assert.match(policy, /npm registry provenance/);
+  assert.match(policy, /\[GitHub release\]\(https:\/\/github\.com\/baselabs\/[^)]+\/releases\)/);
+  assert.match(policy, /sha256sum --check SHA256SUMS/);
+  const changelog = read("CHANGELOG.md");
+  assert.match(changelog, /`baselabs_bounded_authority_protocol_signer-v<version>`/);
+  assert.match(changelog, /Releases through 2\.0\.1 keep their existing `v<version>` tags/);
 });
 
 test("qualified keeps its exact check name and requires every candidate job", () => {

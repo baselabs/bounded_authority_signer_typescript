@@ -1,10 +1,11 @@
 ---
 title: "Test your integration"
-category: Guides
+category: How-to
 ---
 
 # Test your integration
 
+Use these checks when testing an issuer, holder or receiver that integrates the signer.
 
 - Use in-process handles like [`key-handle.ts` in the quickstart](../tutorials/getting-started.md#quickstart) in tests; keep them out of production code.
 - Verify what you sign with the verifier package (`checkEnvelope`, `verifyGrant`,
@@ -23,7 +24,7 @@ Exercise the real custody path you will deploy, including key rotation between a
 all of the following at the resource boundary: a valid request verifies; changed method, URI,
 operation or typed arguments refuses; an expired grant and a different holder refuses; a selector
 outside the grant refuses even when the proof is correctly signed. For remote custody, run the
-[signature-encoding journey](remote-custody.md) and the [custody notebook](../tutorials/notebooks/key-custody.ipynb).
+[signature-encoding example](remote-custody.md) and the [custody notebook](../tutorials/notebooks/key-custody.ipynb).
 Never turn a failed custody check into a permissive fallback.
 
 Keep protocol tests and operational tests explicit. Verify raw credentials under independently

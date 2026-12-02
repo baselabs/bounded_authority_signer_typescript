@@ -1,10 +1,11 @@
 ---
 title: "Sign for a local app (loopback)"
-category: Guides
+category: How-to
 ---
 
 # Sign for a local app (loopback)
 
+Use this guide to sign a request for a desktop app or local service that listens on loopback.
 
 `signLocalLoopbackReport` signs the local-loopback application-proof profile
 (`ba+loopback-proof`), for a desktop or local app that serves a protocol endpoint on the loopback

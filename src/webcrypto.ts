@@ -81,6 +81,7 @@ export interface WebCryptoHandleOptions {
 
 /** The two suites: Ed25519 (majors 1 and 2, the sibling profiles) and ES256 (major 3).
  * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/webcrypto.md)
+ * @internal
  */
 export type Suite = "Ed25519" | "ES256";
 
@@ -186,6 +187,7 @@ const PROBE = Uint8Array.from("bounded-authority-protocol signer: WebCrypto key-
 
 /** A key snapshot: the raw public key and its RFC 7638 thumbprint, captured once per handle.
  * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/webcrypto.md)
+ * @internal
  */
 export interface KeySnapshot {
   /** The matching public key; exported in the suite’s raw format to bind and check signatures. */
@@ -200,6 +202,7 @@ export interface KeySnapshot {
  * and verify it strictly against those bytes (verifyStrict; normalizeLowS then es256VerifyStrict). A
  * mismatched pair or a key that cannot sign fails here. The factory checks algorithm
  * descriptors before admission. Never throws: any failure is undefined.
+ * @internal
  */
 export async function admitKeyPair(suite: Suite, raw: Uint8Array, privateKey: unknown): Promise<KeySnapshot | undefined> {
   try {

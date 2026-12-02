@@ -1,44 +1,14 @@
 ---
 title: "The key-handle contract"
-category: Guides
+category: Topics
 ---
 
 # The key-handle contract
 
-
-A handle is any object with these methods (the exported declarations, verbatim; the comments are added):
-
-<!-- readme-sample: types -->
-```ts
-type KeyRole = "issuer" | "holder";
-
-interface AtomicKeyIdentity {
-  readonly keyId: string;
-  readonly publicKey: Uint8Array;
-}
-
-interface AtomicSigningIdentity extends AtomicKeyIdentity {
-  readonly role: KeyRole;
-}
-
-// Contract-majors 1 and 2, and the local-loopback profile (Ed25519).
-interface KeyHandle {
-  sign(message: Uint8Array): Uint8Array | Promise<Uint8Array>;                     // 64-byte signature
-  publicKey(): Uint8Array | Promise<Uint8Array>;                                    // 32 bytes
-  thumbprint(): string | Promise<string>;                                           // RFC 7638, base64url
-  keyIdentity?(): AtomicKeyIdentity | Promise<AtomicKeyIdentity>;                   // anchors, key transitions
-  signingIdentity?(): AtomicSigningIdentity | Promise<AtomicSigningIdentity>;       // grants
-}
-
-// Contract-major 3 (ES256).
-interface Es256KeyHandle {
-  sign(message: Uint8Array): Uint8Array | Promise<Uint8Array>;                     // 64-byte raw r || s
-  publicKey(): Uint8Array | Promise<Uint8Array>;                                    // 65 bytes: 0x04 || x || y
-  thumbprint(): string | Promise<string>;                                           // RFC 7638 EC, base64url
-  keyIdentity?(): { keyId: string; publicKey: Uint8Array } | Promise<{ keyId: string; publicKey: Uint8Array }>;
-  signingIdentity?(): Promise<AtomicSigningIdentity> | AtomicSigningIdentity;
-}
-```
+This page explains how the signer uses a handle for developers who implement their own key
+custody. The [generated reference](https://baselabs.github.io/bounded_authority_signer_typescript/api/)
+defines `KeyHandle` and `Es256KeyHandle`. For a handle backed by a remote signing service, see
+[Keys in a KMS or HSM](../how-to/remote-custody.md).
 
 What the library does with a handle:
 
@@ -66,5 +36,4 @@ What the library does with a handle:
 
 An ES256 custodian may return a high `s`: the library replaces it with `n − s`, so every emitted
 signature has `0 < s ≤ (n−1)/2` and cannot be re-spelled into a second valid encoding. An `r` or
-`s` outside `(0, n)` is `signing_failed`. For a key in a KMS or HSM, see
-[Keys in a KMS or HSM](../how-to/remote-custody.md).
+`s` outside `(0, n)` is `signing_failed`.

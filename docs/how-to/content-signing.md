@@ -1,9 +1,12 @@
 ---
 title: "Sign content assertions and action approvals"
-category: Signing
+category: How-to
 ---
 
 # Sign content assertions and action approvals
+
+Use this guide to sign standalone content assertions and approvals for exact request revisions.
+It covers both Ed25519 and ES256 custody and the receiver checks that use the signed output.
 
 A content assertion binds application-defined content bytes and a profile digest to an audience
 and a signed validity window. Select Ed25519 with `signContentAssertion` or P-256 with
@@ -32,6 +35,7 @@ even if the active alias rotates. An approval's record role must match the captu
 For Ed25519 approvals, supply a canonical, non-small-order public key in the prime-order
 subgroup, as required by the [protocol's torsion-free check](https://bounded-authority-protocol.hexdocs.pm/1.5.0/BoundedAuthorityProtocol.Ed25519.html#torsion_free?/1).
 The signer returns `invalid_key_handle` for a refused public key before it calls custody to sign.
+
 The backend emits a plain signature over a copy of the exact JWS signing input. Ed25519 signs the
 original bytes. For ES256, supply the original bytes to a backend that hashes them, or one SHA-256
 digest to a backend that accepts a digest. Adapt DER to the 64-byte raw `r || s` form inside the
@@ -76,10 +80,10 @@ async function generatePair(algorithm: Algorithm | EcKeyGenParams): Promise<Cryp
 }
 ```
 
-## Sign a catalogue assertion
+## Sign a catalog assertion
 
 Use your application's canonical bytes and its independently pinned profile digest. This example
-generates a non-extractable demonstration key and signs a catalogue update with Ed25519.
+generates a non-extractable demonstration key and signs a catalog update with Ed25519.
 
 <!-- readme-sample: run -->
 ```ts

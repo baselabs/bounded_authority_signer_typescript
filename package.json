@@ -37,7 +37,9 @@
     "CONTRIBUTING.md",
     "IPR.md",
     "usage-rules.md",
-    "docs"
+    "docs/tutorials",
+    "docs/how-to",
+    "docs/topics"
   ],
   "engines": {
     "node": ">=22"

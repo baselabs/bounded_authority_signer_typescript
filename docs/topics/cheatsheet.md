@@ -1,9 +1,11 @@
 ---
 title: "Cheatsheet"
-category: Guides
+category: Topics
 ---
 
 # Cheatsheet
+
+Use this table to find the guide for a signing task or failure.
 
 | Task | Use | Read |
 |---|---|---|
@@ -16,6 +18,3 @@ category: Guides
 | Handle a refusal | Check `ok`, branch on the closed error code | [Errors](../how-to/errors.md) |
 | Measure safely | Per-call onEvent closure, bounded labels | [Telemetry](telemetry.md) |
 | Move from earlier releases | Root imports, valid keys, int-tagged integral values | [Upgrading](../how-to/upgrading.md) |
-
-Install signer and verifier at the exact versions shown in the [README](../../README.md#install).
-Never turn signer success or verifier facts into an authorization decision without host checks.

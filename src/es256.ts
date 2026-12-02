@@ -22,7 +22,9 @@ import { err, ok, type KeyCheck, type SignerResult } from "./handle.js";
 import { signingInputMessage, signViaHandle } from "./sign.js";
 
 // The P-256 group order n (SEC 2) and the low-S ceiling (n−1)/2 (n is odd).
+/** @internal */
 export const P256_ORDER = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+/** @internal */
 export const P256_HALF_ORDER = (P256_ORDER - 1n) / 2n;
 
 function bigEndianToBigInt(bytes: Uint8Array): bigint {
@@ -47,6 +49,7 @@ function bigIntToFixedWidth(v: bigint, width: number): Uint8Array {
  * and leaves a low `s` untouched. It first asserts `0 < r < n` and `0 < s < n` and throws
  * otherwise (the signing tail maps the throw to signing_failed). Pure: no
  * cryptographic operation. Low-S input is returned unchanged; high-S input allocates a normalized copy and scalar bytes.
+ * @internal
  */
 export function normalizeLowS(signature: Uint8Array): Uint8Array {
   if (signature.length !== RAW_SIGNATURE_BYTES)
@@ -68,6 +71,7 @@ export function normalizeLowS(signature: Uint8Array): Uint8Array {
  * `0 < s ≤ (n−1)/2`, then the backend verify). A high-`s` signature, a
  * rejection, or an exception returns false, never throws
  * (REQ3-SIGNING-backend-reject).
+ * @internal
  */
 export function es256Verifies(message: Uint8Array, signature: Uint8Array, publicKey: Uint8Array): boolean {
   try {
@@ -77,6 +81,7 @@ export function es256Verifies(message: Uint8Array, signature: Uint8Array, public
   }
 }
 
+/** @internal */
 export const p256Key: KeyCheck = (key) =>
   key.length === 65 && key[0] === 0x04 && isOnCurveP256(key.subarray(1, 33), key.subarray(33));
 
@@ -85,6 +90,7 @@ export const p256Key: KeyCheck = (key) =>
  * (wrong-key guard and low-S check) → assemble. The wrong-key guard is the same rule as the v1
  * tail: a handle whose `sign()` used a different key fails loudly as
  * `signing_failed`, never a silent false-success deferred to the verifier.
+ * @internal
  */
 export async function signV3AndAssemble(
   sign: (message: Uint8Array) => Uint8Array | Promise<Uint8Array>,

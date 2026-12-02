@@ -38,11 +38,12 @@ test("documentation discovery includes tracked nested paths and excludes untrack
   }
 });
 
-test("README renders whole and retains orientation, trust, install, quickstart and guide index", () => {
+test("README renders whole and keeps its sections in reader order", () => {
   const readme = read("README.md");
   assert.ok(Buffer.byteLength(readme, "utf8") < 32_768, "README must remain well below npm's 65,536 character truncation");
-  const ids = anchors(readme);
-  for (const id of ["when-to-use-it", "when-not-to-use-it", "trust-boundary", "install", "quickstart", "documentation", "notebooks", "security", "development", "license"]) assert.ok(ids.has(id), id);
+  const ids = [...anchors(readme)];
+  const sections = ["why-use-the-signer-with-the-agents-you-already-run", "install", "sign-one-grant", "documentation", "license"];
+  assert.deepEqual(ids.slice(1), sections);
 });
 
 test("the signer identifies its steward and publishes its IP statement", () => {
@@ -125,7 +126,7 @@ test("notebook registry, pinned imports, persisted outputs and generated guide c
     assert.ok(cells.some((c) => c.source.join("").includes(`npm:${pkg.name}@${pkg.version}`)));
   }
   const config = JSON.parse(read("typedoc.json")) as { projectDocuments: string[]; validation: Record<string, boolean>; requiredToBeDocumented: string[] };
-  for (const file of surfaces.filter((f) => /^docs\/(guides|tutorials|how-to|topics)\//.test(f) && f.endsWith(".md"))) assert.ok(config.projectDocuments.includes(file), `${file}: absent from generated docs`);
+  for (const file of surfaces.filter((f) => /^docs\/(tutorials|how-to|topics)\//.test(f) && f.endsWith(".md"))) assert.ok(config.projectDocuments.includes(file), `${file}: absent from generated docs`);
   for (const kind of ["Property", "Method", "Function", "Interface", "TypeAlias"]) assert.ok(config.requiredToBeDocumented.includes(kind));
   assert.equal(config.validation.notDocumented, true);
 });

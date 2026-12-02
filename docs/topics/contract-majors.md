@@ -1,12 +1,13 @@
 ---
 title: "Choose a contract major"
-category: Guides
+category: Topics
 ---
 
 # Choose a contract major
 
-`@bounded-authority-protocol/signer@2.1.0` pairs with `@bounded-authority-protocol/verifier@3.0.0`. Package majors and wire contract majors are separate.
-Select one wire major explicitly at both ends; there is no negotiation or permissive parser.
+This page helps developers choose a wire format shared by the issuer, holder and receiver.
+Select one wire major explicitly at both ends. See [Compatibility](compatibility.md) for npm
+package ranges.
 
 | Wire contract | Suite | Grant and proof | Verifier |
 |---|---|---|---|

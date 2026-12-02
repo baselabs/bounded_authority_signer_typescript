@@ -41,7 +41,7 @@ export function prepare(mode: Mode): Consumer {
     assert.equal(verifierMetadata.version, verifierVersion);
     assert.ok(verifierMetadata.dist.tarball.startsWith("https://registry.npmjs.org/"));
     const artifact = mode === "candidate" ? process.env.BAP_TARBALL ?? pack(join(scratch, "packed")).file : undefined;
-    const setups = samples.filter((s) => s.kind === "setup" && s.source === "README.md" && s.code.includes("npm init"));
+    const setups = samples.filter((s) => s.kind === "setup" && s.source === "docs/tutorials/getting-started.md" && s.code.includes("npm init"));
     assert.equal(setups.length, 1, "one complete reader setup");
     const fileSpecifier = (path: string) => "'" + path.replaceAll("'", "'\\''") + "'";
     const commandFor = (code: string) => {

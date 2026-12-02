@@ -1,14 +1,21 @@
 ---
 title: "Concepts and trust boundaries"
-category: Guides
+category: Topics
 ---
 
 # Concepts and trust boundaries
+
+This page explains how grants, proofs and custody fit together for developers designing an
+issuer, holder or receiving service.
 
 An issuer signs a grant naming a holder key thumbprint, audiences, validity window and operations.
 A holder signs a proof over the exact grant and request. A resource verifies that envelope against
 its own trusted issuer key and the request it actually received. A signing result is an artifact;
 a verification result is a set of facts. Neither is a host authorization decision.
+
+BAP can accompany OAuth-scoped access when a receiving service also needs to verify the
+holder and the exact request. The proof binds the request's method, target URI, invocation ID,
+operation and canonical digest of its typed arguments.
 
 Selectors constrain typed arguments, not application objects. The host derives and casts arguments
 before signing or verifying: strings are UTF-8 bytes, objects are Maps, integers and fractional

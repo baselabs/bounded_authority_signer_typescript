@@ -220,7 +220,7 @@ async function approval(
  * Sign and self-verify an Ed25519 content assertion using the captured custody key.
  *
  * @category Content assertions
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/content-signing.md#sign-a-catalogue-assertion)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/content-signing.md#sign-a-catalog-assertion)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -254,7 +254,7 @@ export function signContentAssertion(input: ContentAssertionInput, backend: Sign
  * Sign and self-verify an ES256 content assertion using the captured custody key.
  *
  * @category Content assertions
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/content-signing.md#sign-a-catalogue-assertion)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/content-signing.md#sign-a-catalog-assertion)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
