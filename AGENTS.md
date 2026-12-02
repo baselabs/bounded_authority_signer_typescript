@@ -17,9 +17,9 @@ A maintainer pushes the candidate to `kci/<sha>` and moves `main` to that exact 
 the final `qualified` job passes. See [Contributing](CONTRIBUTING.md#build-and-test) for the checks.
 
 Run `pnpm quality [BASE_REF]` in the qualification environment with the exact gate toolchain
-and full Git history. It runs `scripts/quality_gate.sh` first, then selects proofs from the
-merge-base diff, including staged, unstaged and untracked paths. The base defaults to
-`origin/main`. Stage new source and documentation files so the tracked-file checks see them.
+and full Git history. It runs `python3 scripts/covering_parity.py gate` first, then selects
+proofs from the merge-base diff, including staged, unstaged and untracked paths. The base
+defaults to `origin/main`. Stage new source and documentation files so the tracked-file checks see them.
 Shared inputs select all proofs.
 
 Preserve owner-dispatched publication and Pages triggers, environments and keys. Contributors
@@ -27,4 +27,4 @@ leave pushing, landing, publication, tags, deploys and dispatches to maintainers
 shared toolchain reader byte for byte. Keep workflow action pins, checkout credential settings,
 frozen installs and the installed-version check after each matching toolchain setup.
 
-The [covering declaration](.github/covering.toml) lists the shared gate and CI-only steps.
+The [covering declaration](.github/covering.toml) lists the shared checks and CI-only gate steps.

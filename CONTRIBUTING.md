@@ -18,8 +18,9 @@ CI installs the pnpm version from [package.json](package.json) through Corepack.
 [toolchain reader](scripts/toolchain.sh) reads the [runtime pins](.tool-versions). Setup steps use
 its exact outputs and verify each installed runtime immediately after setup. CI installs
 dependencies with frozen locks. The `gate` job runs the edit checks before the proof jobs.
-The covering command, `pnpm quality [BASE_REF]`, runs the same gate and selects proofs for
-changed paths. The [covering declaration] lists the shared gate and CI-only steps.
+The covering command, `pnpm quality [BASE_REF]`, runs the edit checks through the
+[covering declaration], then selects proofs for changed paths. Use Python 3.11 or later
+with PyYAML for the parity check.
 
 [covering declaration]:
   https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/.github/covering.toml

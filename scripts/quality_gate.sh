@@ -3,7 +3,7 @@ set -euo pipefail
 
 root=$(git rev-parse --show-toplevel)
 cd "$root"
-base=$(git merge-base HEAD "${1:-origin/main}")
+base=$(git merge-base HEAD "${1:-${QUALITY_BASE:-origin/main}}")
 
 run() {
   printf '\n$' >&2
