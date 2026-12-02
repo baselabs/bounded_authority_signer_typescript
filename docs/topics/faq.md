@@ -18,17 +18,17 @@ follow that host's protocol; do not infer safety from another successful cryptog
 ## Why did a valid-looking key fail?
 
 Check suite and width, atomic identity and issuer role. A WebCrypto factory also requires a real,
-matching non-extractable pair. See [errors](errors.md) and [WebCrypto](webcrypto.md).
+matching non-extractable pair. See [errors](../how-to/errors.md) and [WebCrypto](../how-to/webcrypto.md).
 
 ## Why does 30.0 fail as a bound?
 
 JavaScript has already made it integral. Canonical JSON would erase its float tag. Use an int-tagged
-30. Fractional values retain the float tag. See the [executed upgrade check](errors.md#float-tagged-integral-selector-values).
+30. Fractional values retain the float tag. See the [executed upgrade check](../how-to/errors.md#float-tagged-integral-selector-values).
 
 ## Are a browser and a worker different authorization models?
 
 No. Both are host environments. A worker can hold a CryptoKey or a handle; neither substitutes for
-resource-side trust or policy. See [recipes](recipes.md).
+resource-side trust or policy. See [recipes](../how-to/recipes.md).
 
 ## Does WebKit CI certify Safari?
 

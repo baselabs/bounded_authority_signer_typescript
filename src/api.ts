@@ -32,7 +32,7 @@ import {
 } from "./handle.js";
 
 /** A telemetry event from a v1 signer, passed to {@link SignOpts.onEvent}: one `start`, then one `stop` or `error`.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface SignerEvent {
   /** The signing operation that emitted this event. */
@@ -42,7 +42,7 @@ export interface SignerEvent {
 }
 
 /** Options for the v1 signers. Every field is optional.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface SignOpts {
   /** Size limits passed to the verifier's producers and assembler (default: the verifier's defaults). */
@@ -58,7 +58,7 @@ export interface SignOpts {
 }
 
 /** The request a holder proof binds (`signReport`, `signLocalLoopbackReport`).
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface ReportInput {
   /** The signed grant compact, as `signGrant` returned it. It passes through to the envelope untouched. */
@@ -78,7 +78,7 @@ export interface ReportInput {
 }
 
 /** A boundary anchor: a signed checkpoint of a hash chain (`signAnchor`).
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface AnchorInput {
   /** A non-empty anchor id. */
@@ -92,7 +92,7 @@ export interface AnchorInput {
 }
 
 /** A capability grant (`signGrant`). The issuer key id comes from the handle's `signingIdentity()`.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface GrantInput {
   /** The issuer identifier (a StringOrURI, for example `https://issuer.example`). */
@@ -114,7 +114,7 @@ export interface GrantInput {
 }
 
 /** A key transition: the current key (the handle's) hands a chain to the next key (`signKeyTransition`).
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface TransitionInput {
   /** A non-empty transition id. */
@@ -130,7 +130,7 @@ export interface TransitionInput {
 }
 
 /** A report signer's value: the grant compact (unchanged) and the new proof compact, both ASCII bytes.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface Envelope {
   /** The unchanged grant as ASCII compact JWS bytes. */
@@ -139,21 +139,21 @@ export interface Envelope {
   readonly proof: Uint8Array
 }
 /** An anchor signer's value: the anchor compact.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface AnchorCompact {
   /** The signed boundary anchor as ASCII compact JWS bytes. */
   readonly anchor: Uint8Array
 }
 /** A grant signer's value: the grant compact.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface GrantCompact {
   /** The signed grant as ASCII compact JWS bytes. */
   readonly grant: Uint8Array
 }
 /** A key-transition signer's value: the transition compact.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface TransitionCompact {
   /** The signed key transition as ASCII compact JWS bytes. */
@@ -224,7 +224,7 @@ async function signProofProfile(
  *   (a missing or mistyped field), `invalid_key_handle`, `producer_error` (the verifier's producer
  *   refused an input, for example a non-UUID `invocationId`, or no default `proofId`) or `signing_failed`.
  * @category Grant and proof, major 1
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/getting-started.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/tutorials/getting-started.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -271,7 +271,7 @@ export function signReport(report: ReportInput, handle: KeyHandle, opts: SignOpt
  * @returns As {@link signReport}; a missing nonce is `invalid_report`, any other target (`localhost`
  *   included) is `producer_error`.
  * @category Local loopback
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/local-loopback.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/local-loopback.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -317,7 +317,7 @@ export function signLocalLoopbackReport(report: ReportInput, handle: KeyHandle, 
  * @returns `{ ok: true, value: { anchor } }`, or `invalid_anchor`, `invalid_key_handle` (including a
  *   handle without `keyIdentity`), `producer_error` or `signing_failed`.
  * @category Anchors and transitions, major 1
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/rotate-keys.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/rotate-keys.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -378,7 +378,7 @@ export async function signAnchor(input: AnchorInput, handle: KeyHandle, opts: Si
  *   `producer_error` (for example no operations, no audiences, or `expiresAt` not after `notBefore`)
  *   or `signing_failed`.
  * @category Grant and proof, major 1
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/getting-started.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/tutorials/getting-started.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -445,7 +445,7 @@ export async function signGrant(input: GrantInput, handle: KeyHandle, opts: Sign
  * @returns `{ ok: true, value: { keyTransition } }`, or `invalid_transition`, `invalid_key_handle`,
  *   `producer_error` or `signing_failed`.
  * @category Anchors and transitions, major 1
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/rotate-keys.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/rotate-keys.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts

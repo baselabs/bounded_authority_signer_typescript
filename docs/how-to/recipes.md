@@ -120,5 +120,5 @@ try {
 worker signs with its own non-extractable P-256 key
 ```
 
-See [WebCrypto](webcrypto.md) and [security](security.md). Send raw credentials to your trusted
+See [WebCrypto](webcrypto.md) and [security](../topics/security.md). Send raw credentials to your trusted
 resource, never this page's verification result. A worker signature is not evidence of human approval.

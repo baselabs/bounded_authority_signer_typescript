@@ -19,5 +19,5 @@ Every selector for an operation must hold. Numeric bounds must have the request 
 Integral numbers use `int`, including zero; `float` is for values with a fractional part.
 
 All signatures returned by a handle are 64-byte Uint8Arrays. ES256 uses raw `r || s`, normalizes
-high-S to low-S and refuses invalid scalars. DER needs [custody conversion](remote-custody.md).
-[Local loopback](local-loopback.md) is a separate major-1 profile, selected by its function.
+high-S to low-S and refuses invalid scalars. DER needs [custody conversion](../how-to/remote-custody.md).
+[Local loopback](../how-to/local-loopback.md) is a separate major-1 profile, selected by its function.

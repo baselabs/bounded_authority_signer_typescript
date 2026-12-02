@@ -18,20 +18,20 @@ test("documentation discovery includes tracked nested paths and excludes untrack
   const directory = mkdtempSync(join(tmpdir(), "bap-documentation-"));
   try {
     execFileSync("git", ["init", "-q", directory]);
-    mkdirSync(join(directory, "docs/guides"), { recursive: true });
+    mkdirSync(join(directory, "docs/how-to"), { recursive: true });
     mkdirSync(join(directory, ".local-state"));
     writeFileSync(join(directory, ".gitignore"), ".local-state/\n");
-    writeFileSync(join(directory, "docs/guides/nested guide.md"),
+    writeFileSync(join(directory, "docs/how-to/nested guide.md"),
       "<!-- readme-sample: run -->\n```ts\nconsole.log('ok');\n```\n<!-- readme-output -->\n```text\nok\n```\n");
     const unmarked = "```ts\nconsole.log('untracked');\n```\n";
     writeFileSync(join(directory, "docs/untracked.md"), unmarked);
     writeFileSync(join(directory, ".local-state/ignored.md"), unmarked);
-    execFileSync("git", ["add", ".gitignore", "docs/guides/nested guide.md"], { cwd: directory });
+    execFileSync("git", ["add", ".gitignore", "docs/how-to/nested guide.md"], { cwd: directory });
 
-    assert.deepEqual(files(directory), [".gitignore", "docs/guides/nested guide.md"]);
+    assert.deepEqual(files(directory), [".gitignore", "docs/how-to/nested guide.md"]);
     const found = discover(directory);
     assert.equal(found.length, 1);
-    assert.equal(found[0]?.source, "docs/guides/nested guide.md");
+    assert.equal(found[0]?.source, "docs/how-to/nested guide.md");
     assert.equal(found[0]?.output, "ok");
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -68,7 +68,7 @@ test("CommonMark discovery includes indented, nested and tilde fences; missing o
   assert.equal(parse(indented)[0]?.output, "ok");
   assert.throws(() => parse("```ts\nconsole.log('missed');\n```"), /marker/);
   assert.throws(() => parse("<!-- readme-sample: run -->\n```ts\nconsole.log('missed');\n```"), /recorded output/);
-  assert.ok(samples.some((s) => s.source.startsWith("docs/guides/")));
+  assert.ok(samples.some((s) => s.source.startsWith("docs/how-to/")));
   assert.ok(samples.some((s) => s.source.startsWith("src/")));
   assert.ok(samples.some((s) => s.source.startsWith("web/")));
   assert.ok(samples.some((s) => s.kind === "notebook"));
@@ -102,16 +102,16 @@ test("pins on current install surfaces match package.json; the error table exact
   }
   const code = read("src/handle.ts").split("export type SignerErrorCode =")[1]!.split(";")[0]!;
   const codes = [...code.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]).sort();
-  const rows = [...read("docs/guides/errors.md").matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]).sort();
+  const rows = [...read("docs/how-to/errors.md").matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]).sort();
   assert.deepEqual(rows, codes);
 });
 
 test("notebook registry, pinned imports, persisted outputs and generated guide coverage are complete", () => {
-  const registry = JSON.parse(read("docs/notebooks/registry.json")) as { schema: number; package: string; version: string; packages: Record<string, string>; notebooks: { file: string; title: string }[] };
+  const registry = JSON.parse(read("docs/tutorials/notebooks/registry.json")) as { schema: number; package: string; version: string; packages: Record<string, string>; notebooks: { file: string; title: string }[] };
   assert.equal(registry.schema, 1); assert.equal(registry.package, pkg.name);
   assert.equal(registry.version, pkg.version); assert.equal(registry.packages[pkg.name], pkg.version);
   const notebookFiles = surfaces.filter((f) => f.endsWith(".ipynb")).map((f) => f.replaceAll("\\", "/")).sort();
-  assert.deepEqual(registry.notebooks.map((n) => `docs/notebooks/${n.file}`).sort(), notebookFiles);
+  assert.deepEqual(registry.notebooks.map((n) => `docs/tutorials/notebooks/${n.file}`).sort(), notebookFiles);
   for (const file of notebookFiles) {
     const nb = JSON.parse(read(file)) as { metadata: { kernelspec: { name: string } }; cells: { cell_type: string; source: string[]; outputs?: unknown[] }[] };
     assert.equal(nb.metadata.kernelspec.name, "deno");
@@ -125,7 +125,7 @@ test("notebook registry, pinned imports, persisted outputs and generated guide c
     assert.ok(cells.some((c) => c.source.join("").includes(`npm:${pkg.name}@${pkg.version}`)));
   }
   const config = JSON.parse(read("typedoc.json")) as { projectDocuments: string[]; validation: Record<string, boolean>; requiredToBeDocumented: string[] };
-  for (const file of surfaces.filter((f) => f.startsWith("docs/guides/") && f.endsWith(".md"))) assert.ok(config.projectDocuments.includes(file), `${file}: absent from generated docs`);
+  for (const file of surfaces.filter((f) => /^docs\/(guides|tutorials|how-to|topics)\//.test(f) && f.endsWith(".md"))) assert.ok(config.projectDocuments.includes(file), `${file}: absent from generated docs`);
   for (const kind of ["Property", "Method", "Function", "Interface", "TypeAlias"]) assert.ok(config.requiredToBeDocumented.includes(kind));
   assert.equal(config.validation.notDocumented, true);
 });
@@ -178,7 +178,7 @@ test("public functions and nested API members have docs and real examples, with 
       assert.ok(tags.some((tag) => tag.name === "see"), `${symbol.name}: guide`);
     }
   }
-  const guide = read("docs/guides/api-overview.md");
+  const guide = read("docs/topics/api-overview.md");
   for (const name of functions) assert.ok(guide.includes(`\`${name}\``), `${name}: API overview`);
   assert.equal(samples.filter((s) => s.source.startsWith("src/") && s.kind === "run-dom").length, functions.length);
 });

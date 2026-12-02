@@ -24,4 +24,4 @@ the resource chooses trusted keys independently. See [key custody](key-custody.m
 
 An anchor checkpoints a chain hash. A transition describes a handover between keys; it cannot
 update anyone's trusted-key store. Historical verification uses explicit validity intervals and
-expected fingerprints. See [rotation](rotate-keys.md).
+expected fingerprints. See [rotation](../how-to/rotate-keys.md).

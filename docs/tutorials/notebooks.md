@@ -9,11 +9,11 @@ To use a notebook, install Deno, run `deno jupyter --install`, and open the file
 front end such as JupyterLab or VS Code. Select **Deno**, then Run All in a fresh kernel.
 The exact published npm imports and saved outputs are visible in each notebook on GitHub.
 
-- [Grant and proof](grant-and-proof.ipynb)
-- [Bounded selectors and ES256](bounded-selectors-es256.ipynb)
-- [Key custody and handle refusals](key-custody.ipynb)
-- [Local loopback](local-loopback.ipynb)
-- [Anchors and key transitions](anchors-and-transitions.ipynb)
-- [Content assertions and action approvals](content-signing.ipynb)
+- [Grant and proof](notebooks/grant-and-proof.ipynb)
+- [Bounded selectors and ES256](notebooks/bounded-selectors-es256.ipynb)
+- [Key custody and handle refusals](notebooks/key-custody.ipynb)
+- [Local loopback](notebooks/local-loopback.ipynb)
+- [Anchors and key transitions](notebooks/anchors-and-transitions.ipynb)
+- [Content assertions and action approvals](notebooks/content-signing.ipynb)
 
 Maintainers: notebook checks are described in [Contributing](../../CONTRIBUTING.md).

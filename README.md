@@ -10,7 +10,7 @@ at named resources, within a time window. The holder (an agent, an app, a servic
 one request to that grant. A resource server checks the pair with
 [`@bounded-authority-protocol/verifier`](https://www.npmjs.com/package/@bounded-authority-protocol/verifier)
 and gets facts back. The signer also produces boundary anchors, key transitions,
-and Ed25519 or ES256 [content assertions and action approvals](docs/guides/content-signing.md).
+and Ed25519 or ES256 [content assertions and action approvals](docs/how-to/content-signing.md).
 
 You pass a **key handle**: an object whose `sign()` reaches your own key custody (a KMS, an HSM, a
 WebCrypto key, or an in-process key in tests). The private key never enters the library, and every
@@ -69,7 +69,7 @@ npm install --save-dev tsx
 
 First, a key handle over in-process Node.js keys, for trying the library (in production, `sign()`
 calls your KMS, HSM or WebCrypto key instead; in Deno, Bun or a browser, use the
-[WebCrypto key handles](docs/guides/webcrypto.md)).
+[WebCrypto key handles](docs/how-to/webcrypto.md)).
 Save it as `key-handle.ts`:
 
 <!-- readme-sample: file key-handle.ts -->
@@ -179,30 +179,30 @@ Every signer returns `{ ok: true, value }` or `{ ok: false, error }`; check `ok`
 To check a grant against independently prepared context before issuing it, see
 [Verifying a grant before issuing it](https://github.com/baselabs/bounded_authority_protocol_typescript/blob/baselabs_bounded_authority_protocol_verifier-v3.0.0/README.md#verifying-a-grant-before-issuing-it).
 
-1. [Quickstart](docs/guides/getting-started.md)
-2. [Concepts and trust boundaries](docs/guides/concepts.md)
-3. [API reference](docs/guides/api-overview.md)
-4. [Choose a contract major](docs/guides/contract-majors.md)
-5. [Contract-major 2: Ed25519 with range selectors](docs/guides/contract-major-2.md)
-6. [Contract-major 3: ES256](docs/guides/contract-major-3.md)
-7. [The key-handle contract](docs/guides/key-custody.md)
-8. [WebCrypto key handles](docs/guides/webcrypto.md)
-9. [Keys in a KMS or HSM](docs/guides/remote-custody.md)
-10. [Sign for a local app (loopback)](docs/guides/local-loopback.md)
-11. [Anchor a chain and rotate its key](docs/guides/rotate-keys.md)
-12. [Browsers, Deno, Bun and workers](docs/guides/runtimes.md)
-13. [Security for integrators](docs/guides/security.md)
-14. [Operate signing custody](docs/guides/operations.md)
-15. [Telemetry and observability](docs/guides/telemetry.md)
-16. [Errors](docs/guides/errors.md)
-17. [HTTP client, browser and worker recipes](docs/guides/recipes.md)
-18. [Test your integration](docs/guides/test-your-integration.md)
-19. [Versioning and compatibility](docs/guides/upgrading.md)
-20. [FAQ](docs/guides/faq.md)
-21. [Glossary](docs/guides/glossary.md)
-22. [Cheatsheet](docs/guides/cheatsheet.md)
+1. [Quickstart](docs/tutorials/getting-started.md)
+2. [Concepts and trust boundaries](docs/topics/concepts.md)
+3. [API reference](docs/topics/api-overview.md)
+4. [Choose a contract major](docs/topics/contract-majors.md)
+5. [Contract-major 2: Ed25519 with range selectors](docs/topics/contract-major-2.md)
+6. [Contract-major 3: ES256](docs/topics/contract-major-3.md)
+7. [The key-handle contract](docs/topics/key-custody.md)
+8. [WebCrypto key handles](docs/how-to/webcrypto.md)
+9. [Keys in a KMS or HSM](docs/how-to/remote-custody.md)
+10. [Sign for a local app (loopback)](docs/how-to/local-loopback.md)
+11. [Anchor a chain and rotate its key](docs/how-to/rotate-keys.md)
+12. [Browsers, Deno, Bun and workers](docs/topics/compatibility.md)
+13. [Security for integrators](docs/topics/security.md)
+14. [Operate signing custody](docs/how-to/operations.md)
+15. [Telemetry and observability](docs/topics/telemetry.md)
+16. [Errors](docs/how-to/errors.md)
+17. [HTTP client, browser and worker recipes](docs/how-to/recipes.md)
+18. [Test your integration](docs/how-to/test-your-integration.md)
+19. [Versioning and compatibility](docs/how-to/upgrading.md)
+20. [FAQ](docs/topics/faq.md)
+21. [Glossary](docs/topics/glossary.md)
+22. [Cheatsheet](docs/topics/cheatsheet.md)
 23. [How this package is tested](docs/guides/qualification.md)
-24. [Sign content assertions and action approvals](docs/guides/content-signing.md)
+24. [Sign content assertions and action approvals](docs/how-to/content-signing.md)
 
 ## Notebooks
 
@@ -214,14 +214,14 @@ The keyless `published-notebooks` job runs only after byte-for-byte registry rea
 A maintainer can run `pnpm notebooks:published` and `pnpm docs:checks:published` on demand
 once that version is available. The upload job and its environment gate are separate.
 
-Jupyter notebooks use the Deno kernel and exact published npm releases. See [launch instructions](docs/notebooks/README.md).
+Jupyter notebooks use the Deno kernel and exact published npm releases. See [launch instructions](docs/tutorials/notebooks.md).
 
-- [Grant and proof](docs/notebooks/grant-and-proof.ipynb)
-- [Bounded selectors and ES256](docs/notebooks/bounded-selectors-es256.ipynb)
-- [Key custody and refusals](docs/notebooks/key-custody.ipynb)
-- [Local loopback](docs/notebooks/local-loopback.ipynb)
-- [Anchors and key transitions](docs/notebooks/anchors-and-transitions.ipynb)
-- [Content assertions and action approvals](docs/notebooks/content-signing.ipynb)
+- [Grant and proof](docs/tutorials/notebooks/grant-and-proof.ipynb)
+- [Bounded selectors and ES256](docs/tutorials/notebooks/bounded-selectors-es256.ipynb)
+- [Key custody and refusals](docs/tutorials/notebooks/key-custody.ipynb)
+- [Local loopback](docs/tutorials/notebooks/local-loopback.ipynb)
+- [Anchors and key transitions](docs/tutorials/notebooks/anchors-and-transitions.ipynb)
+- [Content assertions and action approvals](docs/tutorials/notebooks/content-signing.ipynb)
 
 ## Security
 

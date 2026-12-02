@@ -26,7 +26,7 @@ import { defaultProofId } from "./proof-id.js";
 import { selectorsHoldIntegralFloat } from "./selector-value.js";
 
 /** A telemetry event from a v2 signer, passed to {@link V2SignOpts.onEvent}.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V2SignerEvent {
   /** The signing operation that emitted this event. */
@@ -36,7 +36,7 @@ export interface V2SignerEvent {
 }
 
 /** Options for the v2 signers: the same fields and defaults as `SignOpts`, with v2 event kinds.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V2SignOpts {
   /** Size limits passed to the verifier's v2 producers and assembler. */
@@ -52,7 +52,7 @@ export interface V2SignOpts {
 }
 
 /** The request a v2 holder proof binds (`signV2Report`); the fields mean what they mean in `ReportInput`.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V2ReportInput {
   /** The signed grant as ASCII compact JWS bytes; included unchanged in the returned envelope. */
@@ -72,7 +72,7 @@ export interface V2ReportInput {
 }
 
 /** A v2 boundary anchor (`signV2Anchor`); the fields mean what they mean in `AnchorInput`.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V2AnchorInput {
   /** A non-empty identifier for this boundary anchor. */
@@ -86,7 +86,7 @@ export interface V2AnchorInput {
 }
 
 /** A v2 selector: the v1 kinds plus `lte` / `gte` with an integer- or float-tagged bound.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export type V2SelectorInput =
   | "all"
@@ -128,7 +128,7 @@ export type V2SelectorInput =
   };
 
 /** One operation a v2 grant allows, with its selectors.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V2OperationInput {
   /** A non-empty operation name. */
@@ -138,7 +138,7 @@ export interface V2OperationInput {
 }
 
 /** A v2 capability grant (`signV2Grant`); the fields mean what they mean in `GrantInput`, with v2 selectors.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V2GrantInput {
   /** The issuer identifier as a StringOrURI, for example https://issuer.example. */
@@ -160,7 +160,7 @@ export interface V2GrantInput {
 }
 
 /** A v2 key transition (`signV2KeyTransition`); the fields mean what they mean in `TransitionInput`.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V2TransitionInput {
   /** A non-empty identifier for the key transition. */
@@ -206,7 +206,7 @@ function validateReport(report: V2ReportInput): SignerResult<V2ReportInput> {
  * @returns `{ ok: true, value: { grant, proof } }`, or `invalid_report`, `invalid_key_handle`,
  *   `producer_error` or `signing_failed`.
  * @category Grant and proof, major 2
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/contract-major-2.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/contract-major-2.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -271,7 +271,7 @@ export async function signV2Report(report: V2ReportInput, handle: KeyHandle, opt
  *
  * @returns `{ ok: true, value: { anchor } }`, or `invalid_anchor`, `invalid_key_handle`, `producer_error` or `signing_failed`.
  * @category Anchors and transitions, major 2
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/rotate-keys.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/rotate-keys.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -326,7 +326,7 @@ export async function signV2Anchor(input: V2AnchorInput, handle: KeyHandle, opts
  *
  * @returns `{ ok: true, value: { grant } }`, or `invalid_grant`, `invalid_key_handle`, `producer_error` or `signing_failed`.
  * @category Grant and proof, major 2
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/contract-major-2.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/contract-major-2.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -396,7 +396,7 @@ export async function signV2Grant(input: V2GrantInput, handle: KeyHandle, opts: 
  *
  * @returns `{ ok: true, value: { keyTransition } }`, or `invalid_transition`, `invalid_key_handle`, `producer_error` or `signing_failed`.
  * @category Anchors and transitions, major 2
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/rotate-keys.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/rotate-keys.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts

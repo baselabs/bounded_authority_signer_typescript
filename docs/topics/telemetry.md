@@ -7,7 +7,7 @@ category: Guides
 
 Events contain only `kind` and `phase`. A call emits `start`, then exactly one `stop` or `error`
 when it resolves. Listener exceptions are ignored. Factories emit no signing events. See
-[operations](operations.md#event-ordering) for concurrency and deadline behavior.
+[operations](../how-to/operations.md#event-ordering) for concurrency and deadline behavior.
 
 Use one closure per call for elapsed time and correlation. Export counters labeled only by bounded
 operation kind, terminal phase and the returned closed error code. Host metrics may separately

@@ -22,7 +22,7 @@ category: Package policies
 - Browser verification is display-only. Non-extractable keys can still be used by scripts in their origin.
 - The host owns retries, transport, deadlines, storage, key lifecycle, authorization and effects.
 
-See [guides](README.md#documentation), [security](SECURITY.md) and [upgrading](docs/guides/upgrading.md).
+See [guides](README.md#documentation), [security](SECURITY.md) and [upgrading](docs/how-to/upgrading.md).
 
 Candidate notebook and consumer journeys install this repository's package from the packed candidate.
 `publish.yml` waits up to ten minutes in the upload job for npm to serve the exact inspected

@@ -24,5 +24,5 @@ hardware custody where process isolation is required. The library makes no hardw
 
 Use short grants, narrow selectors, exact audiences and HTTPS. Loopback accepts literal IPs and a
 required server nonce, not `localhost`. Do not log compacts, arguments, nonce values or custody
-responses. In-page verification is display-only. See [WebCrypto](webcrypto.md) for the engine
-boundary and [operations](operations.md) for custody failures and retries.
+responses. In-page verification is display-only. See [WebCrypto](../how-to/webcrypto.md) for the engine
+boundary and [operations](../how-to/operations.md) for custody failures and retries.

@@ -13,7 +13,7 @@ verifies only its own bytes: `checkEnvelope` refuses a v2 envelope and `v2.check
 v1 one. A `float` bound must be non-integral: canonical JSON writes `10.0` as `10`, which decodes as
 an `int`, so every grant signer (all three majors) refuses a float-tagged integral number (`0.0`,
 `-0.0`, `10.0`) anywhere in a selector value with `producer_error` (see
-[Float-tagged integral selector values](errors.md#float-tagged-integral-selector-values)); write it as an
+[Float-tagged integral selector values](../how-to/errors.md#float-tagged-integral-selector-values)); write it as an
 `int`. Here a
 home assistant may set a thermostat between 18.5 and 24.5 °C:
 

@@ -16,7 +16,7 @@ A signing operation synchronously emits `start` before input validation. It emit
 `stop` after signature checking and assembly, or `error` after a closed refusal. The event contains
 only `kind` and `phase`; no duration, error code, key ID or correlation ID. Factory construction does
 not emit signing events. Concurrent calls can interleave; closures must associate each call with its
-own start time. See [telemetry](telemetry.md) for an executable example.
+own start time. See [telemetry](../topics/telemetry.md) for an executable example.
 
 A throwing listener is caught and ignored at each emission and cannot change the result. The
 listener is a synchronous callback: do not return a rejecting Promise; handle exporter failures

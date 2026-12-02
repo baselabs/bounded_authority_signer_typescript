@@ -32,7 +32,7 @@ import { defaultProofId } from "./proof-id.js";
  * normalizes it to low-S before emission), `publicKey()` the 65-byte uncompressed SEC1 point
  * (`0x04 || x || y`, on P-256), and `thumbprint()` the RFC 7638 EC thumbprint (base64url). Every method
  * may return a Promise. The private key never enters this library.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface Es256KeyHandle {
   /** Sign a copy of the standard JWS signing input using caller-owned custody. Return 64-byte raw `r || s`; the signer normalizes high-S signatures. */
@@ -58,7 +58,7 @@ export interface Es256KeyHandle {
 }
 
 /** A telemetry event from a v3 signer, passed to {@link V3SignOpts.onEvent}.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V3SignerEvent {
   /** The signing operation that emitted this event. */
@@ -68,7 +68,7 @@ export interface V3SignerEvent {
 }
 
 /** Options for the v3 signers: the same fields and defaults as `SignOpts`, with v3 event kinds.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V3SignOpts {
   /** Size limits passed to the v3 producers and assembler. */
@@ -84,7 +84,7 @@ export interface V3SignOpts {
 }
 
 /** The request a v3 holder proof binds (`signV3Report`); the fields mean what they mean in `ReportInput`.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V3ReportInput {
   /** The signed grant as ASCII compact JWS bytes; included unchanged in the returned envelope. */
@@ -104,7 +104,7 @@ export interface V3ReportInput {
 }
 
 /** A v3 boundary anchor (`signV3Anchor`); the fields mean what they mean in `AnchorInput`.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V3AnchorInput {
   /** A non-empty identifier for this boundary anchor. */
@@ -118,7 +118,7 @@ export interface V3AnchorInput {
 }
 
 /** A v3 capability grant (`signV3Grant`); the fields mean what they mean in `GrantInput`, with the v2 selector kinds and an EC holder thumbprint.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V3GrantInput {
   /** The issuer identifier as a StringOrURI, for example https://issuer.example. */
@@ -140,7 +140,7 @@ export interface V3GrantInput {
 }
 
 /** A v3 key transition (`signV3KeyTransition`); `nextPublicKey` is a 65-byte uncompressed P-256 point.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/api-overview.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
  */
 export interface V3TransitionInput {
   /** A non-empty identifier for the key transition. */
@@ -190,7 +190,7 @@ function validateReport(report: V3ReportInput): SignerResult<V3ReportInput> {
  * @returns `{ ok: true, value: { grant, proof } }`, or `invalid_report`, `invalid_key_handle`
  *   (including a public key that is not an uncompressed point on P-256), `producer_error` or `signing_failed`.
  * @category Grant and proof, major 3
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/contract-major-3.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/contract-major-3.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -257,7 +257,7 @@ export async function signV3Report(report: V3ReportInput, handle: Es256KeyHandle
  *
  * @returns `{ ok: true, value: { anchor } }`, or `invalid_anchor`, `invalid_key_handle`, `producer_error` or `signing_failed`.
  * @category Anchors and transitions, major 3
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/rotate-keys.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/rotate-keys.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -312,7 +312,7 @@ export async function signV3Anchor(input: V3AnchorInput, handle: Es256KeyHandle,
  *
  * @returns `{ ok: true, value: { grant } }`, or `invalid_grant`, `invalid_key_handle`, `producer_error` or `signing_failed`.
  * @category Grant and proof, major 3
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/contract-major-3.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/contract-major-3.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -375,7 +375,7 @@ export async function signV3Grant(input: V3GrantInput, handle: Es256KeyHandle, o
  *
  * @returns `{ ok: true, value: { keyTransition } }`, or `invalid_transition`, `invalid_key_handle`, `producer_error` or `signing_failed`.
  * @category Anchors and transitions, major 3
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/rotate-keys.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/rotate-keys.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts

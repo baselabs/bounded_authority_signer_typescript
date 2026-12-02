@@ -20,7 +20,7 @@ npm install --save-dev tsx
 
 First, a key handle over in-process Node.js keys, for trying the library (in production, `sign()`
 calls your KMS, HSM or WebCrypto key instead; in Deno, Bun or a browser, use the
-[WebCrypto key handles](webcrypto.md)).
+[WebCrypto key handles](../how-to/webcrypto.md)).
 Save it as `key-handle.ts`:
 
 <!-- readme-sample: file key-handle.ts -->
@@ -128,10 +128,10 @@ Every signer returns `{ ok: true, value }` or `{ ok: false, error }`; check `ok`
 
 ## Guided notebooks
 
-See the [Deno notebook launch instructions](../notebooks/README.md) and these complete journeys:
+See the [Deno notebook launch instructions](notebooks.md) and these complete journeys:
 
-- [Grant and proof](../notebooks/grant-and-proof.ipynb)
-- [Bounded selectors es256](../notebooks/bounded-selectors-es256.ipynb)
-- [Key custody](../notebooks/key-custody.ipynb)
-- [Local loopback](../notebooks/local-loopback.ipynb)
-- [Anchors and transitions](../notebooks/anchors-and-transitions.ipynb)
+- [Grant and proof](notebooks/grant-and-proof.ipynb)
+- [Bounded selectors es256](notebooks/bounded-selectors-es256.ipynb)
+- [Key custody](notebooks/key-custody.ipynb)
+- [Local loopback](notebooks/local-loopback.ipynb)
+- [Anchors and transitions](notebooks/anchors-and-transitions.ipynb)

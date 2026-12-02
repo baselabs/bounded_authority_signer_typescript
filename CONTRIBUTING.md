@@ -40,7 +40,7 @@ compatibility lane; notebook checks use the first. Run `pnpm install --frozen-lo
 `uv lock --check` and `uv sync --frozen`, then `pnpm notebooks:local`.
 
 Both notebook scripts call `scripts/check_notebooks.py`. Register every notebook in
-`docs/notebooks/registry.json`: schema 1 records the package identity, exact npm package pins,
+`docs/tutorials/notebooks/registry.json`: schema 1 records the package identity, exact npm package pins,
 and an ordered `notebooks` list of `file` and `title` entries. The file list must match the
 notebook directory in both directions.
 
@@ -72,8 +72,8 @@ which builds `/api/` from that tag and checks it with `pnpm test:network:pages`.
 Qualification checks HEAD through the same pipeline with `--source=commit`; no publication job waits on a tag.
 The upload job and its environment gate are separate.
 
-Author guides under `docs/guides/`, notebooks under `docs/notebooks/`, and register notebooks in
-`docs/notebooks/registry.json`. TypeScript examples carry a `readme-sample` marker and a matching
+Author guides under `docs/tutorials/`, `docs/how-to/`, and `docs/topics/`, notebooks under `docs/tutorials/notebooks/`, and register notebooks in
+`docs/tutorials/notebooks/registry.json`. TypeScript examples carry a `readme-sample` marker and a matching
 `readme-output` text fence. CommonMark discovery includes nested fences, TSDoc and HTML samples.
 Use `run` for Node and `run-dom` for browser code; helpers use `file NAME.ts`, declarations `types`.
 Shell setup uses `setup`. An executable example without asserted output fails qualification.

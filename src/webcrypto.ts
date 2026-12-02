@@ -41,7 +41,7 @@ import { ecThumbprint, isOnCurveP256 } from "./v3.js";
 // --- public types: structural only (no DOM or Node global type in any public declaration) ---
 
 /** The public facts of a WebCrypto CryptoKey, structurally. A DOM CryptoKey and Node's webcrypto.CryptoKey both match.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/webcrypto.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/webcrypto.md)
  */
 export interface WebCryptoKeyLike {
   /** The WebCrypto key type: "private", "public", or "secret". */
@@ -58,7 +58,7 @@ export interface WebCryptoKeyLike {
 }
 
 /** A WebCrypto key pair, structurally. A DOM CryptoKeyPair and Node's webcrypto.CryptoKeyPair both match.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/webcrypto.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/webcrypto.md)
  */
 export interface WebCryptoKeyPairLike {
   /** The caller-owned non-extractable signing key; the factory retains a usable key reference without exporting its bytes. */
@@ -68,7 +68,7 @@ export interface WebCryptoKeyPairLike {
 }
 
 /** Options for `ed25519KeyHandle` and `es256KeyHandle`, read from the object's own data properties only.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/webcrypto.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/webcrypto.md)
  */
 export interface WebCryptoHandleOptions {
   /** Enables keyIdentity() and signingIdentity(): anchors, key transitions and grants need it. */
@@ -80,7 +80,7 @@ export interface WebCryptoHandleOptions {
 // --- internal ---
 
 /** The two suites: Ed25519 (majors 1 and 2, the sibling profiles) and ES256 (major 3).
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/webcrypto.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/webcrypto.md)
  */
 export type Suite = "Ed25519" | "ES256";
 
@@ -185,7 +185,7 @@ function readOptions(opts: unknown): Options | undefined {
 const PROBE = Uint8Array.from("bounded-authority-protocol signer: WebCrypto key-pair probe\u0000", (c) => c.charCodeAt(0));
 
 /** A key snapshot: the raw public key and its RFC 7638 thumbprint, captured once per handle.
- * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/webcrypto.md)
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/webcrypto.md)
  */
 export interface KeySnapshot {
   /** The matching public key; exported in the suite’s raw format to bind and check signatures. */
@@ -313,7 +313,7 @@ async function keyHandle(suite: Suite, pair: unknown, opts: unknown): Promise<Si
  * else; never throws and never rejects.
  *
  * @category Key custody
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/webcrypto.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/webcrypto.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -350,7 +350,7 @@ export function ed25519KeyHandle(pair: WebCryptoKeyPairLike, opts?: WebCryptoHan
  * throws and never rejects.
  *
  * @category Key custody
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/webcrypto.md)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/webcrypto.md)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts

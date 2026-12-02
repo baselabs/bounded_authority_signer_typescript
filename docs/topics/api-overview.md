@@ -38,7 +38,7 @@ Compact JWS values use ASCII bytes (`Uint8Array`). An action approval's `record`
 UTF-8 JSON. A report signer's `grant` is the `grantCompact` you passed, unchanged.
 
 The package also exports the key-handle factories `ed25519KeyHandle` and `es256KeyHandle`
-(see [WebCrypto key handles](webcrypto.md)), and these types: `KeyHandle`,
+(see [WebCrypto key handles](../how-to/webcrypto.md)), and these types: `KeyHandle`,
 `Es256KeyHandle`, `KeyRole`, `AtomicKeyIdentity`, `AtomicSigningIdentity`, `SignerErrorCode`,
 `SignerResult`, the input and option types named in this section, `SignerEvent`, `V2SignerEvent`,
 `V3SignerEvent`, `V2OperationInput`, `V2SelectorInput`, `V3OperationInput` and
@@ -64,7 +64,7 @@ A selector is `{ kind: "all" }` (or the string `"all"`), `{ kind: "equals", path
 `int`- or `float`-tagged bound. `path` names a member of the request's `castArguments`; every
 selector of an operation must match. The signer does not evaluate selectors; the verifier does. A
 float-tagged selector value must have a fractional part (see
-[Float-tagged integral selector values](errors.md#float-tagged-integral-selector-values)).
+[Float-tagged integral selector values](../how-to/errors.md#float-tagged-integral-selector-values)).
 
 The operation and selector types: on v1 the verifier package's `OperationInput` and `SelectorInput`
 (import them from `@bounded-authority-protocol/verifier`); on v2 `V2OperationInput` and
@@ -129,5 +129,5 @@ the same names prefixed `v2_` or `v3_` on the other majors (there is no loopback
 
 Use `signContentAssertion` or `signEs256ContentAssertion` with a `SigningBackend` for an
 application-defined content profile. Use `signActionApproval` or `signEs256ActionApproval` for
-one exact request revision. The [content-signing guide](content-signing.md) covers custody, return
+one exact request revision. The [content-signing guide](../how-to/content-signing.md) covers custody, return
 values and the matching verifier entry points.

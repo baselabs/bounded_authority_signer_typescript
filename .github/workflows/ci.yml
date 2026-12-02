@@ -454,8 +454,8 @@ jobs:
       # deno fmt --check misreports notebooks on a cold cache; compare the formatted bytes.
       - name: Refuse unformatted notebook cells
         run: |
-          deno fmt docs/notebooks/*.ipynb
-          git diff --exit-code -- docs/notebooks
+          deno fmt docs/tutorials/notebooks/*.ipynb
+          git diff --exit-code -- docs/tutorials/notebooks
       - name: Execute notebooks against the inspected packed candidate
         run: pnpm notebooks:local
 

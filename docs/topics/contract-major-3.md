@@ -59,7 +59,7 @@ console.log(`v3 envelope verifies: ${facts.ok}`);
 v3 envelope verifies: true
 ```
 
-`signV3Anchor` and `signV3KeyTransition` work like their [major-1 counterparts](rotate-keys.md), with
+`signV3Anchor` and `signV3KeyTransition` work like their [major-1 counterparts](../how-to/rotate-keys.md), with
 an `Es256KeyHandle` and a 65-byte `nextPublicKey`:
 
 <!-- readme-sample: run -->

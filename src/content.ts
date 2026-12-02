@@ -220,7 +220,7 @@ async function approval(
  * Sign and self-verify an Ed25519 content assertion using the captured custody key.
  *
  * @category Content assertions
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/content-signing.md#sign-a-catalogue-assertion)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/content-signing.md#sign-a-catalogue-assertion)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -254,7 +254,7 @@ export function signContentAssertion(input: ContentAssertionInput, backend: Sign
  * Sign and self-verify an ES256 content assertion using the captured custody key.
  *
  * @category Content assertions
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/content-signing.md#sign-a-catalogue-assertion)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/content-signing.md#sign-a-catalogue-assertion)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -288,7 +288,7 @@ export function signEs256ContentAssertion(input: ContentAssertionInput, backend:
  * Encode an exact request record and sign its Ed25519 content assertion.
  *
  * @category Action approvals
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/content-signing.md#sign-an-exact-maintenance-request)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/content-signing.md#sign-an-exact-maintenance-request)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts
@@ -326,7 +326,7 @@ export function signActionApproval(input: ActionApprovalInput, backend: SigningB
  * Encode an exact request record and sign its ES256 content assertion.
  *
  * @category Action approvals
- * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/content-signing.md#sign-an-exact-maintenance-request)
+ * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/content-signing.md#sign-an-exact-maintenance-request)
  * @example
  * <!-- readme-sample: run-dom -->
  * ```ts

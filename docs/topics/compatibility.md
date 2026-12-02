@@ -35,10 +35,10 @@ verifier backend recognized
 
 The signer never touches private-key bytes: signing is always a handle's `sign()`, wherever and
 however that handle is implemented. The only WebCrypto it uses is in the
-[WebCrypto key handles](webcrypto.md): `crypto.subtle.sign` with your
+[WebCrypto key handles](../how-to/webcrypto.md): `crypto.subtle.sign` with your
 non-extractable `CryptoKey`, and `exportKey("raw")` of the public key.
 
-In Deno, Bun and browsers, build handles with the [WebCrypto key handles](webcrypto.md). The
+In Deno, Bun and browsers, build handles with the [WebCrypto key handles](../how-to/webcrypto.md). The
 `node:crypto` handle in the getting-started guide is a Node.js pattern: Deno's Node
 compatibility layer (checked with Deno 2.5.6) returns DER from `sign()` for a P-256 key whatever
 `dsaEncoding` asks for, and the signer refuses a DER signature.

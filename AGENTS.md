@@ -2,7 +2,7 @@
 
 This repository is the public npm package `@bounded-authority-protocol/signer`. Read
 [CONTRIBUTING.md](CONTRIBUTING.md), [usage-rules.md](usage-rules.md), [SECURITY.md](SECURITY.md)
-and the public API before changing it. Documentation is under `docs/guides/` and `docs/notebooks/`.
+and the public API before changing it. Documentation is under `docs/tutorials/`, `docs/how-to/`, and `docs/topics/` and `docs/tutorials/notebooks/`.
 
 Keep signing in caller-owned custody. Do not add authorization, replay or revocation state.
 Import only public verifier APIs. No private key bytes, secret fixtures, product vocabulary or

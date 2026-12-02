@@ -6,7 +6,7 @@ category: Guides
 # WebCrypto key handles
 
 
-Two factories build the [key handles](key-custody.md) from a WebCrypto key pair whose private key is
+Two factories build the [key handles](../topics/key-custody.md) from a WebCrypto key pair whose private key is
 **non-extractable**, so a page (or Deno, Bun or Node) signs with a key it cannot export.
 `ed25519KeyHandle(pair, opts?)` returns a `KeyHandle`, `es256KeyHandle(pair, opts?)` an
 `Es256KeyHandle`. `opts.keyId` (a non-empty string) adds `keyIdentity()` and `signingIdentity()`;
@@ -156,7 +156,7 @@ closure; `JSON.stringify(handle)` is `{}`.
   browser lanes test both. Deno cannot hand a `CryptoKey` across realms: its structured clone of a
   `CryptoKey` is not a usable key, so generate keys where you sign.
 - **Harden the page that holds a key:** the strict Content Security Policy described in
-  [Browsers, Deno, Bun and workers](runtimes.md), Trusted Types, Subresource
+  [Browsers, Deno, Bun and workers](../topics/compatibility.md), Trusted Types, Subresource
   Integrity, a minimal dependency set, and a dedicated origin for key use. In-page verification
   stays display-only.
 

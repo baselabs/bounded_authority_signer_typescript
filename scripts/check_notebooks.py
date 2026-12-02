@@ -83,7 +83,7 @@ def check(local: bool) -> None:
     pins = dict(line.split("=", 1) for line in
                 run(toolchain, cwd=ROOT, env=dict(os.environ)).splitlines())
     package = json.loads((ROOT / "package.json").read_text())
-    directory = ROOT / "docs/notebooks"
+    directory = ROOT / "docs/tutorials/notebooks"
     registry = json.loads((directory / "registry.json").read_text())
     require(registry["schema"] == 1, "unknown notebook registry schema")
     require((registry["package"], registry["version"]) == (package["name"], package["version"]),

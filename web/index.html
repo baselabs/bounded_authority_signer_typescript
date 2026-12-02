@@ -234,7 +234,7 @@ const made = await es256KeyHandle(pair, { keyId: &quot;example-key&quot;, role: 
 if (!made.ok) throw new Error(made.error);
 if ((await made.value.publicKey()).length !== 65 || BACKEND_ID !== &quot;portable&quot;) throw new Error(&quot;suite setup&quot;);
 console.log(&quot;suite 3: 65-byte public key ready&quot;);</pre>
-  <p>Continue with the <a href="https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/guides/getting-started.md">integrator guides</a> and <a href="https://github.com/baselabs/bounded_authority_signer_typescript/tree/main/docs/notebooks">Deno notebooks</a>.</p>
+  <p>Continue with the <a href="https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/tutorials/getting-started.md">integrator guides</a> and <a href="https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/tutorials/notebooks.md">Deno notebooks</a>.</p>
 </section>
 </main>
 

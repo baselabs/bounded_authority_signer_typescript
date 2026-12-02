@@ -67,4 +67,4 @@ What the library does with a handle:
 An ES256 custodian may return a high `s`: the library replaces it with `n − s`, so every emitted
 signature has `0 < s ≤ (n−1)/2` and cannot be re-spelled into a second valid encoding. An `r` or
 `s` outside `(0, n)` is `signing_failed`. For a key in a KMS or HSM, see
-[Keys in a KMS or HSM](remote-custody.md).
+[Keys in a KMS or HSM](../how-to/remote-custody.md).
