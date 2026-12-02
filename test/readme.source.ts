@@ -134,10 +134,15 @@ test("notebook registry, pinned imports, persisted outputs and generated guide c
 test("notebook qualification uses the pinned shared composite action and frozen locks", () => {
   const workflow = read(".github/workflows/ci.yml");
   const action = read(".github/actions/notebook-tools/action.yml");
-  assert.equal((workflow.match(/uses: \.\/\.github\/actions\/notebook-tools/g) ?? []).length, 1);
+  assert.equal((workflow.match(/uses: \.\/\.github\/actions\/notebook-tools/g) ?? []).length, 2);
   assert.ok(workflow.includes("notebooks-local") && !workflow.includes("notebooks-published"));
-  assert.ok(action.includes("pnpm install --frozen-lockfile"));
-  assert.ok(action.includes("uv lock --check") && action.indexOf("uv lock --check") < action.indexOf("uv sync --frozen"));
+  const qualification = workflow.split("\n  notebooks-local:\n")[1]!.split("\n  qualified:\n")[0]!;
+  assert.match(qualification, /needs: gate/);
+  assert.match(qualification, /pnpm install --frozen-lockfile/);
+  assert.match(qualification, /uv sync --frozen/);
+  const published = read(".github/workflows/publish.yml").split("\n  published-notebooks:\n")[1]!;
+  assert.ok(published.indexOf("run: uv lock --check") >= 0);
+  assert.ok(published.indexOf("run: uv lock --check") < published.indexOf("run: uv sync --frozen"));
   assert.ok(action.includes("enable-cache: false") && action.includes("save-cache: false"));
   const reader = action.indexOf('run: scripts/toolchain.sh >> "$GITHUB_OUTPUT"');
   const node = action.indexOf("uses: actions/setup-node@");

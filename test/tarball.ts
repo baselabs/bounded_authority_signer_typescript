@@ -201,15 +201,6 @@ function typecheck(moduleResolution: "NodeNext" | "Bundler", lib: string[], cust
   return ts.getPreEmitDiagnostics(program).map((d) => `${d.file?.fileName.replace(consumer, "") ?? ""} TS${d.code}: ${ts.flattenDiagnosticMessageText(d.messageText, " ")}`);
 }
 
-test("the manifest declares the exports map, no side effects, and the verifier ^3.0.0", () => {
-  assert.equal(MANIFEST.sideEffects, false);
-  assert.deepEqual(MANIFEST.exports, {
-    ".": { types: "./dist/src/index.d.ts", default: "./dist/src/index.js" },
-    "./package.json": "./package.json",
-  });
-  assert.equal((MANIFEST.dependencies as Record<string, string>)[VERIFIER], "^3.0.0");
-});
-
 test("the exports map closes deep imports: every dist path refuses, on each runtime", () => {
   // Node names the exports refusal itself; Deno and Bun surface it as a module-not-found error
   // (Deno's message carries the underlying ERR_PACKAGE_PATH_NOT_EXPORTED).

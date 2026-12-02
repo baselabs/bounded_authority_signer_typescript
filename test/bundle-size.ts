@@ -4,13 +4,19 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 // @ts-expect-error tools/bundle-size.mjs is untyped JavaScript
-import { LIMITS_FILE, measure, overLimit } from "../tools/bundle-size.mjs";
+import { LIMITS_FILE, SHAPES, measure, overLimit } from "../tools/bundle-size.mjs";
 
 type Sizes = Record<string, { min: number; gzip: number }>;
-const measured = (await measure()) as Sizes;
+const evidence = process.env.BAP_BUNDLE_SIZES;
+const measured = (evidence === undefined ? await measure() : JSON.parse(readFileSync(evidence, "utf8"))) as Sizes;
 const limits = (JSON.parse(readFileSync(LIMITS_FILE, "utf8")) as { limits: Sizes }).limits;
 
 test("every shape is within its committed limit", (t) => {
+  assert.deepEqual(Object.keys(measured).sort(), Object.keys(SHAPES).sort());
+  for (const [shape, size] of Object.entries(measured)) {
+    assert.ok(Number.isSafeInteger(size.min) && size.min > 0, `${shape}: invalid minified byte count`);
+    assert.ok(Number.isSafeInteger(size.gzip) && size.gzip > 0, `${shape}: invalid gzip byte count`);
+  }
   assert.deepEqual(overLimit(measured, limits), []);
   for (const [shape, m] of Object.entries(measured)) t.diagnostic(`${shape}: ${m.min} B minified, ${m.gzip} B gzip`);
 });

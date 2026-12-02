@@ -16,13 +16,16 @@ in GitHub qualification on Ubuntu. A maintainer pushes the candidate to `kci/<sh
 
 CI installs the pnpm version from [package.json](package.json) through Corepack. The executable
 [toolchain reader](scripts/toolchain.sh) reads the [runtime pins](.tool-versions). Setup steps use
-its exact outputs and run `scripts/toolchain.sh --installed TOOL=VERSION` immediately after each
-runtime setup. CI installs dependencies with frozen locks.
+its exact outputs and verify each installed runtime immediately after setup. CI installs
+dependencies with frozen locks. The `gate` job runs the edit checks before the proof jobs.
+The covering command, `pnpm quality [BASE_REF]`, runs the same gate and selects proofs for
+changed paths.
 
 | Check | What it covers |
 |---|---|
-| `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:portable` | Library build, TypeScript, lint and signer behavior with both verifier backends. |
-| `pnpm typecheck:browser`, `pnpm guard:browser`, `pnpm size` | Browser declarations, prohibited globals, CSP and bundle budgets. |
+| `pnpm typecheck`, `pnpm typecheck:browser`, `pnpm typecheck:web`, `pnpm lint`, `pnpm test:source` | TypeScript, lint and source contracts. |
+| `pnpm build`, `pnpm test`, `pnpm test:portable` | Library build and signer behavior with both verifier backends. |
+| `pnpm guard:browser`, `pnpm size` | Prohibited browser globals, CSP and bundle budgets. |
 | `pnpm test:runtimes`, `pnpm test:browser` | Real Node, Deno, Bun and browser engines, backend identity, sign-then-verify and refusal batteries. |
 | `pnpm test:network`, `pnpm check:currency` | Public conformance oracles, verifier registry identity and dependency currency. |
 | `pnpm test:tarball`, `pnpm test:playground` | Installed candidate declarations and documentation samples, with exact recorded outputs for executable examples. |
@@ -62,9 +65,9 @@ reads tracked Markdown, TSDoc and playground HTML. Use real cryptography and rea
 
 Keep notebooks and their [registry](docs/tutorials/notebooks/registry.json) in
 `docs/tutorials/notebooks/`. The registry lists each notebook's file and title, the package
-identity and the exact npm pins. Its file list matches the directory. CI checks formatting
-with Deno before execution and checks the Python lock with `uv lock --check` and
-`uv sync --frozen`.
+identity and the exact npm pins. Its file list matches the directory. The edit gate checks
+notebook formatting with Deno, validates notebook source and checks the Python lock before
+the execution job starts.
 
 `scripts/check_notebooks.py` installs the inspected candidate tarball in local mode. Published
 mode instead checks the registry package, tarball URL and SHA-512 integrity. Both modes compare
@@ -139,6 +142,6 @@ After the identifier guard, pre-commit runs readable, executable regular files f
 symlinks and the first nonzero result stop the commit. A missing or empty directory is valid;
 this repository supplies no extensions.
 
-The notebook job runs `python3 scripts/test_private_identifier_guard.py` after setting up Python.
+The edit gate runs `python3 scripts/test_private_identifier_guard.py` after setting up Python.
 Public CI cannot attest to confidential-term coverage. The inventory owner must confirm it;
 other hosts, web edits, provider merges and bypassed hooks remain outside local enforcement.

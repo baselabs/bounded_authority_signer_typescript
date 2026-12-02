@@ -81,17 +81,17 @@ test("all runtime setup uses shared outputs and checks every installed tool imme
 
 test("the Node matrix uses shared default and compatibility outputs", () => {
   const ci = parse(read(".github/workflows/ci.yml")) as Workflow;
-  const toolchain = ci.jobs!.toolchain!;
-  assert.ok(toolchain.steps.some(step => step.id === "pins" && step.run === reader));
-  assert.deepEqual(toolchain.outputs, {
+  const gate = ci.jobs!.gate!;
+  assert.ok(gate.steps.some(step => step.id === "pins" && step.run === reader));
+  assert.deepEqual(gate.outputs, {
     nodejs: "${{ steps.pins.outputs.nodejs }}",
     nodejs_lanes: "${{ steps.pins.outputs.nodejs_lanes }}",
   });
   const verify = ci.jobs!.verify!;
-  assert.equal(verify.needs, "toolchain");
-  assert.equal(verify.strategy!.matrix.node, "${{ fromJSON(needs.toolchain.outputs.nodejs_lanes) }}");
-  assert.deepEqual(verify.strategy!.matrix.include, [{ os: "ubuntu-24.04", node: "${{ needs.toolchain.outputs.nodejs }}" }]);
-  assert.ok(read(".github/workflows/ci.yml").includes("matrix.node == needs.toolchain.outputs.nodejs && 'nodejs' || 'nodejs-next'"),
+  assert.equal(verify.needs, "gate");
+  assert.equal(verify.strategy!.matrix.node, "${{ fromJSON(needs.gate.outputs.nodejs_lanes) }}");
+  assert.deepEqual(verify.strategy!.matrix.include, [{ os: "ubuntu-24.04", node: "${{ needs.gate.outputs.nodejs }}" }]);
+  assert.ok(read(".github/workflows/ci.yml").includes("matrix.node == needs.gate.outputs.nodejs && 'nodejs' || 'nodejs-next'"),
     "keep the existing qualification check names");
 });
 

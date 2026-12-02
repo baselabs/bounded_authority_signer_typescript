@@ -1,5 +1,5 @@
 name: Exact notebook toolchain
-description: Install pinned Node, Deno, Python and uv tools and frozen dependencies without cache writes.
+description: Install pinned Node, Deno, Python and uv tools without cache writes.
 runs:
   using: composite
   steps:
@@ -55,12 +55,3 @@ runs:
         corepack prepare "$manager" --activate
         version="$(pnpm --version)"
         test "pnpm@$version" = "$manager"
-    - name: Install JavaScript dependencies frozen
-      shell: bash
-      run: pnpm install --frozen-lockfile
-    - name: Check the Python lock
-      shell: bash
-      run: uv lock --check
-    - name: Install Python dependencies frozen
-      shell: bash
-      run: uv sync --frozen

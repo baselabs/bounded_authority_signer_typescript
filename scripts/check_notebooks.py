@@ -73,15 +73,9 @@ def snapshot(directory: Path) -> dict[str, str]:
             for path in directory.rglob("*")}
 
 
-def check(local: bool) -> None:
+def check_source() -> tuple[dict, dict[str, str], list]:
     import nbformat
-    from nbclient import NotebookClient
-    from jupyter_client import AsyncKernelManager
-    from jupyter_client.kernelspec import KernelSpecManager
 
-    toolchain = str(ROOT / "scripts/toolchain.sh")
-    pins = dict(line.split("=", 1) for line in
-                run(toolchain, cwd=ROOT, env=dict(os.environ)).splitlines())
     package = json.loads((ROOT / "package.json").read_text())
     directory = ROOT / "docs/tutorials/notebooks"
     registry = json.loads((directory / "registry.json").read_text())
@@ -94,7 +88,7 @@ def check(local: bool) -> None:
     require(bool(names) and len(names) == len(set(names)), "empty or duplicate notebook registry")
     require(sorted(names) == sorted(path.relative_to(directory).as_posix()
                                    for path in directory.rglob("*.ipynb")), "notebook registry mismatch")
-    originals = []
+    notebooks = []
     for name in names:
         notebook = nbformat.read(directory / name, as_version=4)
         nbformat.validate(notebook)
@@ -110,8 +104,21 @@ def check(local: bool) -> None:
             require(bool(cell.source.strip()) and bool(normalize_outputs(cell)),
                     f"{name}: cell {index} needs persisted semantic output")
             require("semantic_output" not in cell.metadata, "saved Jupyter output is the only golden")
-        originals.append(notebook)
+        notebooks.append((name, notebook))
+        print(f"PASS {name}: notebook source and saved output declarations", flush=True)
+    return package, packages, notebooks
 
+
+def check(local: bool) -> None:
+    import nbformat
+    from nbclient import NotebookClient
+    from jupyter_client import AsyncKernelManager
+    from jupyter_client.kernelspec import KernelSpecManager
+
+    toolchain = str(ROOT / "scripts/toolchain.sh")
+    pins = dict(line.split("=", 1) for line in
+                run(toolchain, cwd=ROOT, env=dict(os.environ)).splitlines())
+    package, packages, notebooks = check_source()
     with tempfile.TemporaryDirectory(prefix="bap-notebooks-") as temporary:
         scratch = Path(temporary)
         env = {key: value for key, value in os.environ.items()
@@ -145,7 +152,8 @@ def check(local: bool) -> None:
         (kernel / "kernel.json").write_text(json.dumps({
             "argv": [deno, "jupyter", "--kernel", "--conn", "{connection_file}"],
             "display_name": "Deno", "language": "typescript"}, indent=2) + "\n")
-        for name, original in zip(names, originals, strict=True):
+        for name, original in notebooks:
+            print(f"RUN {name}", flush=True)
             consumer = scratch / Path(name).stem
             consumer.mkdir()
             dependencies = dict(packages)
@@ -216,4 +224,9 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument("--local", action="store_true")
     modes.add_argument("--published", action="store_true")
-    check(parser.parse_args().local)
+    modes.add_argument("--source-only", action="store_true")
+    args = parser.parse_args()
+    if args.source_only:
+        check_source()
+    else:
+        check(args.local)

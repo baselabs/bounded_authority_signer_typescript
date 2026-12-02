@@ -5,7 +5,7 @@ import { releaseTag, releaseTagCandidates } from "../tools/release-tag.mjs";
 import { parse } from "yaml";
 
 interface SiteStep { run?: string; uses?: string; with?: Record<string, unknown> }
-interface SiteJob { steps: SiteStep[]; needs?: string[]; "runs-on": string; "timeout-minutes": number }
+interface SiteJob { steps: SiteStep[]; needs?: string | string[]; "runs-on": string; "timeout-minutes": number }
 interface SiteWorkflow { defaults: { run: { shell: string } }; jobs: Record<string, SiteJob> }
 
 const read = (file: string): string => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
@@ -37,12 +37,18 @@ test("qualification reaches only candidate owning-package journeys", () => {
   assert.match(read("test/reader.ts"), /BAP_SAMPLE_MODE \?\? "candidate"/);
 });
 
-test("candidate notebook cells are formatted before they run", () => {
-  const job = ci.split("\n  notebooks-local:\n")[1]?.split(/\n  [\w-]+:\n/)[0];
-  assert.ok(job, "notebooks-local is required");
-  const format = job.indexOf("deno fmt docs/tutorials/notebooks/*.ipynb\n          git diff --exit-code -- docs/tutorials/notebooks\n");
-  assert.ok(format > job.indexOf("uses: ./.github/actions/notebook-tools"), "format check follows the pinned toolchain");
-  assert.ok(format < job.indexOf("run: pnpm notebooks:local"), "format check precedes execution");
+test("candidate notebook execution requires the edit gate that checks notebook source", () => {
+  const workflow = parse(ci) as SiteWorkflow;
+  const gate = workflow.jobs.gate!;
+  const notebook = workflow.jobs["notebooks-local"]!;
+  assert.ok(gate.steps.some(step => step.uses === "./.github/actions/notebook-tools"));
+  assert.ok(gate.steps.some(step => step.run === "bash scripts/quality_gate.sh"));
+  assert.equal(notebook.needs, "gate");
+  assert.ok(notebook.steps.some(step => step.run === "pnpm notebooks:local"));
+  const source = read("scripts/quality_gate.sh");
+  assert.match(source, /run deno fmt "\$\{notebook_files\[@\]\}"/);
+  assert.match(source, /run diff -qr "\$notebooks" "\$scratch\/notebooks"/);
+  assert.match(source, /run pnpm notebooks:source/);
 });
 
 test("one keyless job checks the exact published version after the upload", () => {

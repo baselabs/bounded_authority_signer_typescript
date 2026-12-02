@@ -1,0 +1,10 @@
+{
+  "entry": [
+    "browser/*.ts",
+    "eslint.config.js",
+    "src/index.ts",
+    "test/**/*.ts",
+    "tools/*.mjs",
+    "web/*.{mjs,ts}"
+  ]
+}
