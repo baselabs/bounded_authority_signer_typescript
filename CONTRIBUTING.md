@@ -19,7 +19,10 @@ CI installs the pnpm version from [package.json](package.json) through Corepack.
 its exact outputs and verify each installed runtime immediately after setup. CI installs
 dependencies with frozen locks. The `gate` job runs the edit checks before the proof jobs.
 The covering command, `pnpm quality [BASE_REF]`, runs the same gate and selects proofs for
-changed paths.
+changed paths. The [covering declaration] lists the shared gate and CI-only steps.
+
+[covering declaration]:
+  https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/.github/covering.toml
 
 | Check | What it covers |
 |---|---|

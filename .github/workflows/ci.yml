@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-24.04
     # New gate: 52s notebooks + 92s default Node job from run 46459741841 + 156s margin.
     timeout-minutes: 5
+    env:
+      GATE_CLASS: edit-computable
     outputs:
       nodejs: ${{ steps.pins.outputs.nodejs }}
       nodejs_lanes: ${{ steps.pins.outputs.nodejs_lanes }}

@@ -27,14 +27,4 @@ leave pushing, landing, publication, tags, deploys and dispatches to maintainers
 shared toolchain reader byte for byte. Keep workflow action pins, checkout credential settings,
 frozen installs and the installed-version check after each matching toolchain setup.
 
-### CI-only qualification checks
-
-| Job or step | Reason |
-|---|---|
-| `gate` checkout, tool provisioning and Node matrix outputs | Actions provides the exact candidate, full history and pinned runtimes, then passes the declared Node lanes to the verification matrix. The covering command runs the same edit checks. |
-| `verify` Node matrix | Qualification builds and runs both verifier backends, the Node runtime lanes, TypeDoc and public oracle checks on every supported Node lane. Covering runs the affected proofs on the pinned default toolchain. |
-| `bundle` and `bundle-size` artifact handoff | Qualification passes same-run measured minified and gzip byte counts to the limit assertion. Covering measures and checks the counts in the same checkout. |
-| `runtimes`, `package`, `notebooks-local`, `supply-chain` and `dependency-currency` outside their covering slices | Qualification always runs the runtime, installed-package, Deno kernel and live registry proofs. |
-| `browser` engine matrix and container pin check | Qualification runs Chromium, Firefox and WebKit from the pinned digest and checks the installed Playwright version. Covering uses the provisioned browser engines for the affected proof files. |
-| `site` commit-mode site build and checks | Qualification tests the exact commit clone and its generated API identity. Covering builds and checks the changed sources in the current checkout. |
-| `qualified` | Actions provides every required job result for the final verdict. |
+The [covering declaration](.github/covering.toml) lists the shared gate and CI-only steps.
