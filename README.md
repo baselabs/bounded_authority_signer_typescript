@@ -34,7 +34,7 @@ selection, replay protection, revocation and the decision to act.
 
 <!-- readme-sample: setup -->
 ```bash
-npm install @bounded-authority-protocol/signer@2.1.0 @bounded-authority-protocol/verifier@3.0.0
+npm install @bounded-authority-protocol/signer@3.0.0 @bounded-authority-protocol/verifier@3.0.0
 ```
 
 ## Sign one grant

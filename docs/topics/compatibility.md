@@ -20,7 +20,7 @@ for the conditions. Select the wire major independently of the package version.
 
 | Package or runtime | Supported range or qualification lane | Floor | Reason |
 |---|---|---|---|
-| Signer | Current npm `latest` release line | 2.1.0 for content assertions and action approvals | Fixes land on the current line. See the [security floors](#security-floors) for older installations. |
+| Signer | 3.x (current npm `latest` release line) | 3.0.0 | Fixes land on the current line. See the [security floors](#security-floors) for older installations. |
 | Verifier | `^3.0.0` | 3.0.0 | Supplies the protocol producers and verification used by the signer, including content assertions and approvals. |
 | Node.js | `>=22` (ESM) | 22 | The package declares this engine floor and qualifies under both verifier backends. |
 | Deno | Qualified at 2.5.6 | 2.5.6 is the tested baseline | Uses the portable verifier backend. Use a WebCrypto handle for ES256. |

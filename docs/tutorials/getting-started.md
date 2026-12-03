@@ -14,7 +14,7 @@ and install [tsx](https://www.npmjs.com/package/tsx) to run the TypeScript.
 <!-- readme-sample: setup -->
 ```bash
 npm init -y && npm pkg set type=module
-npm install @bounded-authority-protocol/signer@2.1.0 @bounded-authority-protocol/verifier@3.0.0
+npm install @bounded-authority-protocol/signer@3.0.0 @bounded-authority-protocol/verifier@3.0.0
 npm install --save-dev tsx
 ```
 

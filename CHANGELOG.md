@@ -7,7 +7,11 @@ category: Package policies
 
 This changelog records package changes for signer users planning an upgrade.
 
-## [Unreleased]
+## [3.0.0] (2026-12-03)
+
+Signer 3.0.0 requires verifier `^3.0.0`. The signer's public API now uses the verifier 3.x
+definitions of `Bounds` and `Tagged`. If you use signer 2.x, upgrade both packages to 3.x
+together and rebuild your TypeScript project.
 
 ### Changed
 
@@ -15,8 +19,7 @@ This changelog records package changes for signer users planning an upgrade.
   [Compatibility](docs/topics/compatibility.md). Ship the guides and Deno notebooks
   in the package under their new paths.
 
-- Require verifier `^3.0.0` and use it in the install examples and notebook checks. The verifier's
-  succession API now takes signed compacts and separate expected contexts.
+- The verifier's succession API now takes signed compacts and separate expected contexts.
 - Update Playwright to 1.65.2 and use its matching browser image. Update globals to 17.15.0.
 
 - Report a stage awaiting owner approval as job output `publication=staged` with its
