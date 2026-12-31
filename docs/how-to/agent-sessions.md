@@ -99,9 +99,13 @@ and session. The host must apply the mechanisms it declares.
 
 ## Sign a terminal entry
 
-A terminal receipt signs the content digest and issuance time as an RFC 7797 signature entry.
-Use the returned `signature` object in the envelope. The TypeScript verifier has no federation
-envelope verifier. Envelope validation belongs to the receiving integration.
+A terminal receipt closes a delegated task in an Agent Blueprint Protocol federation envelope.
+It signs the envelope digest and issuance time as an RFC 7797 signature entry. Your host builds
+the envelope, computes its digest and adds the returned `signature` object to its `signatures`
+list. Sign one final outcome for each task.
+
+The TypeScript verifier has no federation envelope verifier. The receiver checks the envelope with
+the Elixir [`agent_blueprint_protocol`](https://hex.pm/packages/agent_blueprint_protocol) package.
 
 <!-- readme-sample: run-dom -->
 ```ts

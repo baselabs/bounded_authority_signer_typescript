@@ -22,7 +22,7 @@ These terms describe the artifacts, roles and key interfaces used throughout the
 | Key version | Immutable custodian reference used for a single public key and its assigned purposes |
 | Role attestation | Signed statement from a separately trusted attestor about a key's role and validity window |
 | Grant preflight | Local comparison of the presented grant with the holder, issue time and typed request |
-| Terminal receipt | RFC 7797 signature entry placed in a federation envelope |
+| Terminal receipt | RFC 7797 signature entry that closes a task in an Agent Blueprint Protocol federation envelope |
 | Thumbprint | RFC 7638 hash of a canonical public JWK, encoded base64url |
 | Anchor | Signed chain checkpoint |
 | Key transition | Signed handover description; does not update external trust |
