@@ -37,3 +37,114 @@ What the library does with a handle:
 An ES256 custodian may return a high `s`: the library replaces it with `n − s`, so every emitted
 signature has `0 < s ≤ (n−1)/2` and cannot be re-spelled into a second valid encoding. An `r` or
 `s` outside `(0, n)` is `signing_failed`.
+
+## Purpose-scoped custody
+
+The Ed25519 profile signers take a `PurposeSigningBackend`. Resolve the key ID, public key,
+immutable version and duplicate-free list of purposes together. The signer refuses an
+unassigned purpose before asking custody to sign. It independently classifies the exact bytes
+with `signingPurpose` and checks the signature against the captured public key.
+
+When you receive a signing call, select the captured version in your own registry. Check the
+requested purpose against both that version's permissions and the message. Retain an old
+version if you still accept in-flight work for it. Remove a retired version from the registry
+and refuse outstanding signing calls for it. A custody refusal returns `signing_failed`.
+For one non-extractable WebCrypto key, use the [WebCrypto factory](../how-to/webcrypto.md#purpose-scoped-ed25519-custody).
+
+This example keeps two versions briefly in a caller-owned registry. A retained key signs an
+in-flight message. After retirement the same snapshot fails.
+
+<!-- readme-sample: run-dom -->
+```ts
+import { signingPurpose, type PurposeSigningBackend, type SigningPurpose } from "@bounded-authority-protocol/signer";
+import { signedResponse, sha256, strUtf8, utf8Str } from "@bounded-authority-protocol/verifier";
+import { profileKey, take } from "./profile-keys.js";
+
+const old = await profileKey("response-old", ["signed_response"]);
+const next = await profileKey("response-new", ["signed_response"]);
+const scopes = new Map<string, readonly SigningPurpose[]>([["v1", ["signed_response"]], ["v2", ["signed_response"]]]);
+const keys = new Map([["v1", old], ["v2", next]]);
+let active = "v1";
+const custody: PurposeSigningBackend = {
+  resolve() {
+    const key = keys.get(active);
+    const purposes = scopes.get(active);
+    if (key === undefined || purposes === undefined) throw new Error("version unavailable");
+    return { keyVersion: active, keyId: key.keyId, publicKey: key.publicKey.slice(), purposes: [...purposes] };
+  },
+  async sign(snapshot, purpose, message) {
+    const key = keys.get(snapshot.keyVersion);
+    const scopesForVersion = scopes.get(snapshot.keyVersion);
+    if (key === undefined || key.keyId !== snapshot.keyId || !scopesForVersion?.includes(purpose) ||
+        signingPurpose(message) !== purpose) throw new Error("version or purpose refused");
+    return new Uint8Array(await crypto.subtle.sign("Ed25519", key.pair.privateKey, new Uint8Array(message)));
+  },
+};
+const snapshot = await custody.resolve();
+active = "v2";
+const content = strUtf8("record");
+const prepared = take(signedResponse.responseSigningInput({
+  responderKeyId: snapshot.keyId, iss: "records", aud: "reader", iat: 20, status: 200,
+  requestDigest: sha256(strUtf8("request")), contextDigest: sha256(strUtf8("context")), content, provenance: [],
+}));
+const message = strUtf8(utf8Str(prepared.protectedSegment) + "." + utf8Str(prepared.payloadSegment));
+const signed = take(signedResponse.assembleCompact(prepared, await custody.sign(snapshot, "signed_response", message)));
+take(signedResponse.verifyResponse(signed, {
+  responder: { keyId: snapshot.keyId, publicKey: snapshot.publicKey, validFrom: 10, validBefore: 60 },
+  issuer: "records", audience: "reader", status: 200, content,
+  requestDigest: sha256(strUtf8("request")), contextDigest: sha256(strUtf8("context")),
+}));
+keys.delete("v1");
+scopes.delete("v1");
+let retired = false;
+try { await custody.sign(snapshot, "signed_response", message); } catch { retired = true; }
+if (!retired) throw new Error("retired version signed");
+console.log("Retained version verified. Retired version refused.");
+```
+
+<!-- readme-output -->
+```text
+Retained version verified. Retired version refused.
+```
+
+## Require an issuer-role attestation
+
+Use `signAttestedGrant` for major 1 or `signV2AttestedGrant` for major 2. Both require
+`roleAttestation: { compact, attestor, now? }`. The offline grant and both budget signers
+accept the same option. The attestor must be independently trusted. The signer checks that
+the attestation names the captured key ID and public key, covers the evaluation time and
+attests the `issuer` role. Major 3 has no attested signing form.
+
+<!-- readme-sample: run-dom -->
+```ts
+import { signAttestedGrant, signV2AttestedGrant } from "@bounded-authority-protocol/signer";
+import { roleAttestation, strUtf8, utf8Str, v2, verifyGrant } from "@bounded-authority-protocol/verifier";
+import { profileKey, take } from "./profile-keys.js";
+
+const attestor = await profileKey("enrollment", []);
+const issuer = await profileKey("catalogue-issuer", ["grant"]);
+const holder = await profileKey("catalogue-reader", []);
+const proof = take(roleAttestation.attestationSigningInput({
+  keyId: attestor.keyId, subjectKeyId: issuer.keyId, subjectPublicKey: issuer.publicKey,
+  jti: "catalogue-issuer-role", role: "issuer", notBefore: 10, expiresAt: 60,
+}));
+const message = strUtf8(utf8Str(proof.protectedSegment) + "." + utf8Str(proof.payloadSegment));
+const compact = take(roleAttestation.assembleAttestationCompact(proof, await attestor.handle.sign(message)));
+const options = {
+  roleAttestation: { compact, attestor: { keyId: attestor.keyId, publicKey: attestor.publicKey, validFrom: 0, validBefore: 70 }, now: 20 },
+};
+const input = {
+  issuer: "catalogue", grantId: "catalogue-read", audiences: ["reader"], issuedAt: 10, notBefore: 11, expiresAt: 60,
+  holderThumbprint: await holder.handle.thumbprint(), operations: [{ name: "read", selectors: ["all" as const] }],
+};
+const key = { keyId: issuer.keyId, publicKey: issuer.publicKey };
+const expected = { issuer: input.issuer, audience: "reader", evaluationTime: 20, clockSkew: 0 };
+take(verifyGrant(take(await signAttestedGrant(input, issuer.backend, options)).grant, key, expected));
+take(v2.verifyGrant(take(await signV2AttestedGrant(input, issuer.backend, options)).grant, key, expected));
+console.log("Attested grants verified for majors 1 and 2");
+```
+
+<!-- readme-output -->
+```text
+Attested grants verified for majors 1 and 2
+```

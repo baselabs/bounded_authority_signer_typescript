@@ -47,3 +47,13 @@ success: start,stop; refusal: start,error; throwing listener ignored
 `ContentSignOpts` and `ApprovalSignOpts` expose the same lifecycle phases. Their kinds are
 `content_assertion`, `content_assertion_es256`, `action_approval` and `action_approval_es256`.
 A successful stop follows compact self-verification. The event carries only its kind and phase.
+
+## Purpose-scoped signing events
+
+`ProfileSigningEvent` carries the same phases. The kinds are `offline_grant`, `delegated_grant`,
+`budget_assertion`, `budget_window`, `signed_response`, `detached_artifact`, `query_projection`,
+`permission_answer`, `session_proof`, `enforcement_acknowledgment`, `terminal_receipt`,
+`attested_grant` and `v2_attested_grant`.
+
+The signer captures the input, options and listener before `start`. The same listener receives
+the terminal event. Changes it makes to the original input have no effect on the signing call.

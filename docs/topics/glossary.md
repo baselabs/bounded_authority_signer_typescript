@@ -18,6 +18,11 @@ These terms describe the artifacts, roles and key interfaces used throughout the
 | Selector | Constraint on a path in typed request arguments |
 | Key handle | Caller-owned signing capability exposing public facts and a sign method |
 | Atomic identity | Key ID and public key, plus issuer role where required, in one snapshot |
+| Signing purpose | Wire object category derived from the exact message offered to custody |
+| Key version | Immutable custodian reference used for a single public key and its assigned purposes |
+| Role attestation | Signed statement from a separately trusted attestor about a key's role and validity window |
+| Grant preflight | Local comparison of the presented grant with the holder, issue time and typed request |
+| Terminal receipt | RFC 7797 signature entry placed in a federation envelope |
 | Thumbprint | RFC 7638 hash of a canonical public JWK, encoded base64url |
 | Anchor | Signed chain checkpoint |
 | Key transition | Signed handover description; does not update external trust |

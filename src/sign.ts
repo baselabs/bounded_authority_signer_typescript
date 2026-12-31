@@ -68,14 +68,23 @@ export async function signAndAssemble(
   assembler: Assembler,
 ): Promise<SignerResult<Uint8Array>> {
   const message = signingInputMessage(signingInput); // private: the handle only ever sees a copy
-  const signature = await signViaHandle(sign, message);
+  const signature = await signAndVerify(sign, message, publicKey);
   if (signature === undefined) return err("signing_failed");
-  if (!signatureVerifies(message, signature, publicKey)) return err("signing_failed");
   const compact = assembler(signingInput, signature, bounds);
   return compact.ok ? ok(compact.value) : err("producer_error");
 }
 
-// The ASCII "protected.payload" pre-signature message.
+/** @internal */
+export async function signAndVerify(
+  sign: (message: Uint8Array) => Uint8Array | Promise<Uint8Array>,
+  message: Uint8Array,
+  publicKey: Uint8Array,
+): Promise<Uint8Array | undefined> {
+  const signature = await signViaHandle(sign, message);
+  return signature !== undefined && signatureVerifies(message, signature, publicKey) ? signature : undefined;
+}
+
+// The "protected.payload" pre-signature message, with either an encoded or RFC 7797 payload.
 /** @internal */
 export function signingInputMessage(input: Pick<SigningInput, "protectedSegment" | "payloadSegment">): Uint8Array {
   const parts = [input.protectedSegment, input.payloadSegment];

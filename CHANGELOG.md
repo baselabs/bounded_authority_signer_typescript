@@ -7,6 +7,21 @@ category: Package policies
 
 This changelog records package changes for signer users planning an upgrade.
 
+## [3.1.0] (2026-12-31)
+
+Requires verifier `^3.1.0`.
+
+### Added
+
+- Sign offline and delegated grants, budget assertions and windows, file and query proofs,
+  signed responses, permission answers, session proofs, enforcement acknowledgments and
+  terminal receipts through Ed25519 custody.
+- Classify signing input by purpose and create purpose-scoped custody from non-extractable
+  WebCrypto key pairs.
+- Check issuer-role attestations for major-1 and major-2 grants, offline grants and budgets.
+  Check report coverage before holder signing.
+- Add signing guides and Deno notebooks for file, query, response and offline use.
+
 ## [3.0.0] (2026-12-31)
 
 Signer 3.0.0 requires verifier `^3.0.1`. The signer's public API now uses the verifier 3.x

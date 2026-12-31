@@ -4,7 +4,7 @@
 // never a thrown TypeError. With an explicit proofId the same page still signs, and the envelope
 // verifies through the verifier's portable backend. Results are a measurement, never a trust decision.
 import { BACKEND_ID, checkEnvelope } from "@bounded-authority-protocol/verifier";
-import { ed25519KeyHandle, es256KeyHandle, signGrant, signLocalLoopbackReport, signReport, signV2Report, signV3Report } from "../src/index.js";
+import { ed25519KeyHandle, ed25519PurposeBackend, es256KeyHandle, signGrant, signLocalLoopbackReport, signReport, signV2Report, signV3Report } from "../src/index.js";
 import { ecHandle, ecKey, edHandle, edKey } from "../test/lanes/keys.js";
 
 const violations: string[] = [];
@@ -48,7 +48,7 @@ async function main(): Promise<Record<string, unknown>> {
   return { backend: BACKEND_ID, secure: isSecureContext, randomUUID: typeof (crypto as { randomUUID?: unknown }).randomUUID, defaults, explicitVerifies: verified, t11: await t11() };
 }
 
-// T11 (revision R8): with no crypto.subtle and no CryptoKey, both factories resolve invalid_key_handle at
+// T11 (revision R8): with no crypto.subtle and no CryptoKey, the factories resolve invalid_key_handle at
 // their first step, before reading anything the caller passed: a pair and options that record every
 // Proxy trap stay untouched.
 async function t11(): Promise<Record<string, unknown>> {
@@ -71,6 +71,7 @@ async function t11(): Promise<Record<string, unknown>> {
     cryptoKey: typeof (globalThis as { CryptoKey?: unknown }).CryptoKey,
     ed25519KeyHandle: await outcome(() => ed25519KeyHandle(recorder("pair"), recorder("opts"))),
     es256KeyHandle: await outcome(() => es256KeyHandle(recorder("pair"), recorder("opts"))),
+    ed25519PurposeBackend: await outcome(() => ed25519PurposeBackend(recorder("pair"), recorder("opts"))),
     touched,
   };
 }

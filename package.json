@@ -1,7 +1,7 @@
 {
   "name": "@bounded-authority-protocol/signer",
-  "version": "3.0.0",
-  "description": "Signs Bounded Authority Protocol proofs, grants, boundary anchors, key transitions, content assertions, and action approvals through caller-owned key handles.",
+  "version": "3.1.0",
+  "description": "Signs Bounded Authority Protocol grants, proofs, responses, chain artifacts and profile statements through caller-owned custody.",
   "license": "Apache-2.0",
   "keywords": [
     "bounded-authority-protocol",
@@ -95,7 +95,7 @@
     "test:playground:published": "BAP_SAMPLE_MODE=published node --test --test-reporter=tap --import tsx/esm test/playground.ts"
   },
   "dependencies": {
-    "@bounded-authority-protocol/verifier": "^3.0.1"
+    "@bounded-authority-protocol/verifier": "^3.1.0"
   },
   "devDependencies": {
     "@noble/curves": "^2.5.2",

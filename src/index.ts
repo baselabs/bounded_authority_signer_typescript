@@ -1,9 +1,6 @@
-// The public surface of @bounded-authority-protocol/signer is the TypeScript
-// companion signer for the Bounded Authority Protocol (the port of the Elixir
-// bounded_authority_report_adapter). This library takes a caller-owned key
-// handle and a protocol signing input and produces the signed compact form;
-// the private key never enters it. It signs; the @bounded-authority-protocol/
-// verifier package verifies. It is not a decision maker and not a runtime.
+// TypeScript signing companions for the Bounded Authority Protocol. The package
+// prepares canonical protocol artifacts and checks signatures using public keys.
+// Callers supply custody and choose what to send to the verifier.
 export {
   signReport,
   signLocalLoopbackReport,
@@ -53,3 +50,32 @@ export type {
   ActionApprovalInput, ApprovalSignOpts, ContentAssertionInput, ContentSigningEvent, ContentSignOpts,
   SignedActionApproval, SignedContentAssertion, SigningBackend, SigningKeySnapshot,
 } from "./content.js";
+
+
+export { signingPurpose } from "./purpose.js";
+export type { SigningPurpose } from "./purpose.js";
+export type { PurposeKeySnapshot, PurposeSigningBackend } from "./versioned-key.js";
+export { ed25519PurposeBackend } from "./webcrypto.js";
+export type { WebCryptoPurposeOptions } from "./webcrypto.js";
+export type {
+  AttestationSignOptions, AttestedGrantOptions, ProfileSignOptions, ProfileSignerErrorCode, ProfileSignerResult,
+  ProfileSigningEvent, ProofSignOptions, RoleAttestationInput, TerminalReceiptOptions, TimedSignOptions,
+} from "./profile-signing.js";
+
+export {
+  signAttestedGrant, signBudgetAssertion, signBudgetWindow, signDelegatedGrant, signOfflineGrant, signV2AttestedGrant,
+} from "./profile-grants.js";
+export type {
+  BudgetAssertionInput, BudgetWindowInput, DelegatedGrantInput, OfflineGrantInput, SignedBudgetAssertion, SignedBudgetWindow,
+} from "./profile-grants.js";
+export {
+  signDetachedArtifact, signEnforcementAcknowledgment, signPermissionAnswer, signQueryProjection, signSessionProof,
+  signSignedResponse, signTerminalReceipt,
+} from "./profile-proofs.js";
+export type {
+  DetachedArtifactInput, EnforcementAcknowledgmentInput, PermissionAnswerInput, QueryProjectionInput, SessionProofInput,
+  SignedEnforcementAcknowledgment, SignedPermissionAnswer, SignedQueryProjection, SignedResponseCompact, SignedResponseInput,
+  SignedTerminalReceipt, TerminalReceiptInput, TerminalReceiptSignature,
+} from "./profile-proofs.js";
+export { checkReportGrant } from "./report-grant.js";
+export type { ReportGrantOptions } from "./report-grant.js";

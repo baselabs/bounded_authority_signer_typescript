@@ -79,6 +79,7 @@ async function launch(name: string, args: string[] = []): Promise<Browser> {
 
 interface L2Result {
   backend: string; secure: boolean; userAgent: string; violations: string[]; error: string | null; ms: number;
+  profiles: Record<string, boolean> | null;
   report: { checks: Record<string, boolean>; trials: number; highS: number } | null;
   webcrypto: { checks: Record<string, boolean>; capability: Record<string, unknown>; observed: { proxySymbolFlip: string } } | null;
 }
@@ -100,6 +101,9 @@ for (const name of SELECTED) {
       assert.equal(result.secure, true);
       assert.deepEqual(result.violations, [], "no CSP violation while signing and verifying");
       assert.ok(result.report);
+      assert.ok(result.profiles);
+      assert.equal(Object.keys(result.profiles).length, 16);
+      assert.deepEqual(Object.keys(result.profiles).filter(kind => !result.profiles?.[kind]), []);
       const failed = Object.entries(result.report.checks).filter(([, v]) => !v).map(([k]) => k);
       assert.deepEqual(failed, []);
       assert.ok(Object.keys(result.report.checks).length >= 23);
@@ -154,7 +158,7 @@ for (const name of SELECTED) {
     }
   });
 
-  test(`${name}: in a non-secure context, a report signed without a proofId is a closed producer_error, and both key-handle factories refuse (T11) without touching their arguments`, async (t) => {
+  test(`${name}: in a non-secure context, a report signed without a proofId is a closed producer_error, and the WebCrypto factories refuse (T11) without touching their arguments`, async (t) => {
     const served = await serve();
     const browser = await launch(name).catch((e: unknown) => { served.server.close(); throw e; }); // a failed launch must not leave the server holding the process open
     try {
@@ -186,8 +190,9 @@ for (const name of SELECTED) {
         cryptoKey: "undefined",
         ed25519KeyHandle: "error:invalid_key_handle",
         es256KeyHandle: "error:invalid_key_handle",
+        ed25519PurposeBackend: "error:invalid_key_handle",
         touched: [],
-      }, "T11: no crypto.subtle, no CryptoKey; both factories refuse and never touch the recording pair or options");
+      }, "T11: no crypto.subtle, no CryptoKey; the factories refuse and never touch the recording pair or options");
       assert.deepEqual(result.violations, []);
       t.diagnostic(`${name} ${browser.version()}: ${JSON.stringify(result.defaults)}; T11 ${JSON.stringify(result.t11)}`);
     } finally {

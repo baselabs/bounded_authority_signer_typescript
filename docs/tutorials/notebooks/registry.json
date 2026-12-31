@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "package": "@bounded-authority-protocol/signer",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "packages": {
-    "@bounded-authority-protocol/signer": "3.0.0",
-    "@bounded-authority-protocol/verifier": "3.0.1"
+    "@bounded-authority-protocol/signer": "3.1.0",
+    "@bounded-authority-protocol/verifier": "3.1.0"
   },
   "notebooks": [
     {
@@ -30,6 +30,14 @@
     {
       "file": "content-signing.ipynb",
       "title": "Content assertions and action approvals"
+    },
+    {
+      "file": "files-queries-responses.ipynb",
+      "title": "Files, queries and responses"
+    },
+    {
+      "file": "offline-delegation-budgets.ipynb",
+      "title": "Offline delegation and budgets"
     }
   ]
 }

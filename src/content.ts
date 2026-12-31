@@ -1,9 +1,10 @@
 import {
-  actionApproval, boundsMaximum, boundsNew, contentAssertion, contentAssertionEs256,
+  actionApproval, contentAssertion, contentAssertionEs256,
   type Bounds,
 } from "@bounded-authority-protocol/verifier";
+import { captureBounds } from "./capture.js";
 import { es256Verifies, normalizeLowS, p256Key } from "./es256.js";
-import { ed25519Key, emitter, err, ok, ownValue, type SignerResult } from "./handle.js";
+import { capturePublicIdentity, copyCustodySnapshot, ed25519Key, emitter, err, ok, ownValue, type SignerResult } from "./handle.js";
 import { signatureVerifies, signingInputMessage, signViaHandle } from "./sign.js";
 
 /** Atomic public identity of an immutable key version in caller-owned custody. */
@@ -85,31 +86,15 @@ async function resolveSnapshot(
   try {
     const snapshot = await backend.resolve();
     if (snapshot === null || typeof snapshot !== "object") return undefined;
-    const keyVersion = ownValue(snapshot, "keyVersion");
-    const keyId = ownValue(snapshot, "keyId");
-    const raw = ownValue(snapshot, "publicKey");
     const role = ownValue(snapshot, "approverRole");
-    if (ownValue(snapshot, "suite") !== suite || typeof keyVersion !== "string" || keyVersion.length === 0 ||
-        typeof keyId !== "string" || keyId.length === 0 || !(raw instanceof Uint8Array) ||
+    if (ownValue(snapshot, "suite") !== suite ||
         (role !== undefined && (typeof role !== "string" || role.length === 0)) ||
         (approverRole !== undefined && role !== approverRole)) return undefined;
-    const publicKey = new Uint8Array(raw);
-    const acceptable = suite === "eddsa" ? ed25519Key(publicKey, approverRole !== undefined) : p256Key(publicKey);
-    if (!acceptable) return undefined;
-    return { suite, keyVersion, keyId, publicKey, ...(role === undefined ? {} : { approverRole: role }) };
+    const identity = capturePublicIdentity(snapshot, suite === "eddsa" ? key => ed25519Key(key, approverRole !== undefined) : p256Key);
+    return identity === undefined ? undefined : { suite, ...identity, ...(role === undefined ? {} : { approverRole: role }) };
   } catch {
     return undefined;
   }
-}
-
-function captureBounds(source: Bounds | undefined): Bounds {
-  if (source === undefined) return boundsMaximum();
-  const { maximum, overrides } = source;
-  if (maximum === null || typeof maximum !== "object" || !(overrides instanceof Map)) {
-    throw new TypeError("invalid bounds");
-  }
-  for (const key of overrides.keys()) if (typeof key !== "string") throw new TypeError("invalid bounds");
-  return boundsNew(Object.fromEntries(overrides));
 }
 
 function captureDigest(raw: Uint8Array): Uint8Array {
@@ -136,7 +121,7 @@ async function produce(
   const signingInput = profile.assertionSigningInput({ ...input, attestorKeyId: key.keyId }, bounds);
   if (!signingInput.ok) return err("producer_error");
 
-  const custodySnapshot = Object.freeze({ ...key, publicKey: new Uint8Array(key.publicKey) });
+  const custodySnapshot = copyCustodySnapshot(key);
   const message = signingInputMessage(signingInput.value);
   const raw = await signViaHandle(bytes => backend.sign(custodySnapshot, bytes), message);
   if (raw === undefined) return err("signing_failed");

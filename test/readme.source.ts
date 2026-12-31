@@ -103,8 +103,13 @@ test("pins on current install surfaces match package.json; the error table exact
   }
   const code = read("src/handle.ts").split("export type SignerErrorCode =")[1]!.split(";")[0]!;
   const codes = [...code.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]).sort();
-  const rows = [...read("docs/how-to/errors.md").matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]).sort();
-  assert.deepEqual(rows, codes);
+  const profile = read("src/profile-signing.ts").split("export type ProfileSignerErrorCode =")[1]!.split(";")[0]!;
+  assert.match(profile, /\bSignerErrorCode\b/);
+  const profileCodes = [...profile.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]).sort();
+  const errorRows = (source: string) => [...source.matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]).sort();
+  const [existing, added] = read("docs/how-to/errors.md").split("## Profile refusals");
+  assert.deepEqual(errorRows(existing!), codes);
+  assert.deepEqual(errorRows(added!), profileCodes);
 });
 
 test("notebook registry, pinned imports, persisted outputs and generated guide coverage are complete", () => {

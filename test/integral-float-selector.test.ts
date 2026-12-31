@@ -9,6 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { base64urlDecode, jsonDecode, strUtf8, v2, v3, verifyGrant, type Tagged } from "@bounded-authority-protocol/verifier";
 import { signGrant, signV2Grant, signV3Grant, type Es256KeyHandle, type KeyHandle } from "../src/index.js";
+import { custody, keyId, operation, profileCases } from "./lanes/profiles.js";
 import { ecHandle, ecKey, edHandle, edKey } from "./lanes/keys.js";
 
 const ISS = "https://issuer.example.test";
@@ -145,3 +146,18 @@ for (const m of MAJORS) {
     }
   });
 }
+
+test("integral floats in selectors never reach custody in the four new grant signers", async () => {
+  const { cases } = await profileCases();
+  for (const entry of cases.filter(entry => entry.kind.endsWith("grant"))) {
+    const { backend, calls } = custody({ key: entry.key, keyId, purposes: [entry.purpose] });
+    assert.ok((await entry.invoke(backend)).ok);
+    calls.length = 0;
+    const value: Tagged = { t: "array", v: [{ t: "object", v: new Map([["quantity", { t: "float", v: 3 }]]) }] };
+    const result = await entry.invoke(backend, { ...entry.input, operations: [{ name: operation, selectors: [
+      { kind: "equals", path: ["count"], value },
+    ] }] });
+    assert.deepEqual(result, refusal("producer_error"));
+    assert.deepEqual(calls, []);
+  }
+});

@@ -15,11 +15,12 @@ reserves replay atomically and applies policy before an effect.
 
 A holder cannot grant itself trusted issuer status by setting its handle role to `issuer`. The
 issuer-role guard checks caller-supplied structure; resource trust is configured separately.
-A signer does not authenticate an input grant or check its selectors. Verify the envelope at the
-resource with the matching wire-major verifier.
+Use `checkReportGrant` for a local check of the presented holder, grant window, operation and
+selectors. Verify signatures and the exact request at the resource with the matching verifier.
 
-Keep keys separate by purpose. WebCrypto handles accept any JWS-shaped signing input, not only
-BAP. Non-extractability limits export, not key use by another script in the origin. XSS, malicious
+Keep keys separate by purpose. Role-based WebCrypto handles check the shape of the signing input.
+Purpose-scoped custody checks that the message classifies as the purpose assigned to the captured key
+version. Non-extractability limits key export. Scripts with access to the key can use it. XSS, malicious
 dependencies and extensions can sign if they can reach the key. In Node and Bun, in-process code
 can export a non-extractable CryptoKey through Node crypto facilities. Use appropriate remote or
 hardware custody where process isolation is required. The library makes no hardware attestation.

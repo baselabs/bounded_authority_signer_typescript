@@ -36,3 +36,14 @@ resource-side trust or policy. See [recipes](../how-to/recipes.md).
 
 Use the [browser support table](compatibility.md#packages-and-runtimes) to choose deployment engines.
 The table distinguishes the Linux WebKit qualification lane from Safari support.
+
+## Can a custodian refuse a different kind of artifact?
+
+Assign purposes to each immutable key version in [purpose-scoped custody](key-custody.md#purpose-scoped-custody).
+Use `signingPurpose` to independently classify the bytes at the signing boundary.
+
+## Can I catch a selector mismatch before creating a proof?
+
+Call [`checkReportGrant`](../tutorials/getting-started.md#check-grant-coverage-before-signing)
+with the report, contract major, holder public key and intended proof time. The receiver still
+checks the signature, trust and live policy.

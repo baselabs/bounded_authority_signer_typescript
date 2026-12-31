@@ -7,6 +7,7 @@
 //   deno run --sloppy-imports --allow-read --allow-env test/lanes/runtime.ts --expect=portable
 //   bun test/lanes/runtime.ts --expect=portable
 import { BACKEND_ID } from "@bounded-authority-protocol/verifier";
+import { runProfiles } from "./profiles.js";
 import { runL2 } from "./l2.js";
 import { runWebCryptoLane } from "./webcrypto.js";
 import { edPair } from "./webcrypto-keys.js";
@@ -30,6 +31,7 @@ if (BACKEND_ID !== expect) {
 const start = performance.now();
 const report = await runL2({ secure: true });
 const webcrypto = await runWebCryptoLane();
+const profiles = await runProfiles();
 // Revision R3: whether code in this process can export a NON-extractable private key through
 // node:crypto's KeyObject.from() (Node and Bun can; Deno refuses). Recorded, and asserted per lane.
 let keyObjectExport: string;
@@ -41,6 +43,6 @@ try {
 } catch (e) {
   keyObjectExport = `refused:${e instanceof Error ? e.name : typeof e}`;
 }
-const ok = Object.values(report.checks).every(Boolean) && Object.values(webcrypto.checks).every(Boolean);
-console.log(JSON.stringify({ runtime, backend: BACKEND_ID, ok, ms: Math.round(performance.now() - start), ...report, webcrypto, keyObjectExport }));
+const ok = Object.values(report.checks).every(Boolean) && Object.values(webcrypto.checks).every(Boolean) && Object.values(profiles).every(Boolean);
+console.log(JSON.stringify({ runtime, backend: BACKEND_ID, ok, ms: Math.round(performance.now() - start), ...report, webcrypto, profiles, keyObjectExport }));
 exit(ok ? 0 : 1);

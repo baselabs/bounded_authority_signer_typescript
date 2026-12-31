@@ -58,9 +58,32 @@ if (!result.ok) console.log(`${result.error}: ${advice(result.error)}`);
 invalid_key_handle: the key handle cannot be used for this operation
 ```
 
+## Profile refusals
+
+`ProfileSignerErrorCode` includes the codes above and the codes below. The profile signers
+use their input-specific code for an invalid option, except malformed `roleAttestation`
+which uses `invalid_role_attestation`. An unavailable or unassigned custody purpose returns
+`invalid_key_handle`. If custody refuses a captured version or returns a wrong signature,
+the result is `signing_failed`.
+
+| Code | Meaning and next action |
+|---|---|
+| `invalid_budget_assertion` | Pass the required cumulative spending fields. |
+| `invalid_budget_window` | Pass the required allotment, timing and grant fields. |
+| `invalid_signed_response` | Pass the exact body, request and context digests, status and provenance. |
+| `invalid_terminal_receipt` | Supply a canonical nonzero SHA-256 digest and a Unix time in the supported range. |
+| `invalid_role_attestation` | Supply an attestation from the trusted attestor for this key ID, public key and issuer role at the evaluation time. |
+| `holder_key_mismatch` | Use the holder key named by the grant. |
+| `grant_window_mismatch` | Use a grant valid at the intended proof issuance time. |
+| `operation_mismatch` | Select a grant that includes the operation. |
+| `selector_mismatch` | Use typed arguments covered by the grant, or obtain a grant for the request. |
+
+The last four codes come from `checkReportGrant`, which returns `invalid_report` for a
+malformed report or undecodable grant.
+
 ### Float-tagged integral selector values
 
-The grant signers `signGrant`, `signV2Grant` and `signV3Grant` return
+The grant signers, including the offline, delegated and attested forms, return
 `producer_error`, before `sign()` is called, when a selector value holds a float-tagged number with
 no fractional part (`{ t: "float", v: 30 }`, which is how `30.0`, `-0.0` and an underflowing
 `1e-400` arrive), at any depth: an `equals` value, a `one_of` member, or an `lte` or `gte` bound.

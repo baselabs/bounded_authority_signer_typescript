@@ -3,12 +3,12 @@
 [![CI](https://github.com/baselabs/bounded_authority_signer_typescript/actions/workflows/ci.yml/badge.svg)](https://github.com/baselabs/bounded_authority_signer_typescript/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@bounded-authority-protocol/signer)](https://www.npmjs.com/package/@bounded-authority-protocol/signer)
 [![API docs](https://img.shields.io/badge/TypeDoc-API-blue)](https://baselabs.github.io/bounded_authority_signer_typescript/api/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/LICENSE)
 
 `@bounded-authority-protocol/signer` is the TypeScript signing library for developers who issue
 bounded grants or attach request proofs to calls from agents, apps or services. It signs grants,
-proofs, chain anchors, key transitions, content assertions and action approvals through
-caller-owned key handles.
+proofs, chain anchors, key transitions and the [signing profiles](docs/topics/api-overview.md#ed25519-profiles) through
+caller-owned custody.
 
 ## Why use the signer with the agents you already run
 
@@ -34,7 +34,7 @@ selection, replay protection, revocation and the decision to act.
 
 <!-- readme-sample: setup -->
 ```bash
-npm install @bounded-authority-protocol/signer@3.0.0 @bounded-authority-protocol/verifier@3.0.1
+npm install @bounded-authority-protocol/signer@3.1.0 @bounded-authority-protocol/verifier@3.1.0
 ```
 
 ## Sign one grant
@@ -87,7 +87,8 @@ Signed a grant for read_file
 - Topics. [Signing and trust boundaries](docs/topics/concepts.md),
   [contract majors](docs/topics/contract-majors.md) and [key custody](docs/topics/key-custody.md).
 - How-to. [Use WebCrypto](docs/how-to/webcrypto.md), [connect a KMS or HSM](docs/how-to/remote-custody.md),
-  [sign content or approvals](docs/how-to/content-signing.md) or [upgrade](docs/how-to/upgrading.md).
+  [sign files and queries](docs/how-to/files-queries-responses.md), [delegate offline grants](docs/how-to/offline-delegation.md),
+  [sign agent sessions](docs/how-to/agent-sessions.md) or [upgrade](docs/how-to/upgrading.md).
 - Reference. [TypeScript API](https://baselabs.github.io/bounded_authority_signer_typescript/api/),
   [signing errors](docs/how-to/errors.md) and [usage rules](usage-rules.md).
 

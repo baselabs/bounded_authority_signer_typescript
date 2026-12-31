@@ -210,3 +210,7 @@ exact maintenance request verified; enlarged set refused
 
 Keep verifier diagnostic codes local to the host. The host supplies the current revision,
 trusted-key snapshot and time and owns the operation policy and any execution state.
+
+Use the approval functions for the reserved `bap-action-approval/1` profile. The generic
+assertion functions still accept that profile. `signingPurpose` classifies its signing input
+as `action_approval` for either suite.

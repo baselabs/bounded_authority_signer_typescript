@@ -180,7 +180,8 @@ const isStr = (v: unknown): v is string => typeof v === "string" && v.length > 0
 const isU8 = (v: unknown, n?: number): v is Uint8Array => v instanceof Uint8Array && (n === undefined || v.length === n);
 
 // The verifier's producer types take mutable arrays; copy the caller's readonly ones.
-function toProducerOperations(operations: readonly V2OperationInput[]): v2.OperationInput[] {
+/** @internal */
+export function toProducerOperations(operations: readonly V2OperationInput[]): v2.OperationInput[] {
   return operations.map((op) => ({
     name: op.name,
     selectors: op.selectors.map((sel): v2.SelectorInput => {
@@ -370,6 +371,17 @@ export async function signV2Grant(input: V2GrantInput, handle: KeyHandle, opts: 
   const identity = await resolveIssuerIdentity(handle);
   if (identity === undefined) { emit("error"); return err("invalid_key_handle"); }
 
+  const produced = produceV2Grant(input, identity.keyId, opts.bounds);
+  if (!produced.ok) { emit("error"); return err("producer_error"); }
+
+  const assembled = await signAndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, opts.bounds, assemblers.v2);
+  if (!assembled.ok) { emit("error"); return assembled; }
+  emit("stop");
+  return ok({ grant: assembled.value });
+}
+
+/** @internal */
+export function produceV2Grant(input: V2GrantInput, keyId: string, bounds?: Bounds) {
   let operations: v2.OperationInput[];
   try {
     operations = toProducerOperations(input.operations);
@@ -379,16 +391,11 @@ export async function signV2Grant(input: V2GrantInput, handle: KeyHandle, opts: 
     operations = [...input.operations] as unknown as v2.OperationInput[];
   }
   const produced = v2.grantSigningInput({
-    keyId: identity.keyId, issuer: input.issuer, grantId: input.grantId, audiences: [...input.audiences],
+    keyId: keyId, issuer: input.issuer, grantId: input.grantId, audiences: [...input.audiences],
     issuedAt: input.issuedAt, notBefore: input.notBefore, expiresAt: input.expiresAt,
     holderThumbprint: input.holderThumbprint, operations,
-  }, opts.bounds);
-  if (!produced.ok || selectorsHoldIntegralFloat(operations)) { emit("error"); return err("producer_error"); }
-
-  const assembled = await signAndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, opts.bounds, assemblers.v2);
-  if (!assembled.ok) { emit("error"); return assembled; }
-  emit("stop");
-  return ok({ grant: assembled.value });
+  }, bounds);
+  return produced.ok && selectorsHoldIntegralFloat(operations) ? { ok: false as const } : produced;
 }
 
 /**

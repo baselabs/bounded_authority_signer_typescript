@@ -20,8 +20,8 @@ for the conditions. Select the wire major independently of the package version.
 
 | Package or runtime | Supported range or qualification lane | Floor | Reason |
 |---|---|---|---|
-| Signer | 3.x (current npm `latest` release line) | 3.0.0 | Fixes land on the current line. See the [security floors](#security-floors) for older installations. |
-| Verifier | `^3.0.1` | 3.0.1 | Supplies the protocol producers and verification used by the signer, including content assertions and approvals. |
+| Signer | 3.x (current npm `latest` release line) | 3.1.0 | Fixes land on the current line. See the [security floors](#security-floors) for older installations. |
+| Verifier | `^3.1.0` | 3.1.0 | Supplies the producers, assemblers and verification used by the signer. |
 | Node.js | `>=22` (ESM) | 22 | The package declares this engine floor and qualifies under both verifier backends. |
 | Deno | Qualified at 2.5.6 | 2.5.6 is the tested baseline | Uses the portable verifier backend. Use a WebCrypto handle for ES256. |
 | Bun | Qualified at 1.3.14 | 1.3.14 is the tested baseline | Uses the portable verifier backend. The runtime lane exercises WebCrypto and caller-owned handles. |
@@ -35,10 +35,11 @@ Check Safari and other deployment engines against their own WebCrypto capabiliti
 
 ## Protocol coverage
 
-This package signs contract-majors 1, 2 and 3, the local-loopback profile, content assertions and
-action approvals. It does not sign the profiles added in protocol release 2.1.0, such as signed
-files and tool calls, delegation, offline grants, budgets and agent sessions. Use the Elixir
-[report adapter](https://hex.pm/packages/bounded_authority_report_adapter) 2.1 or later for those.
+The signer covers contract majors 1, 2 and 3, the local-loopback profile, content assertions and
+action approvals. With Ed25519 it also signs detached files and tool-call artifacts, query
+projections, HTTP responses, offline and delegated grants, budget assertions and windows,
+permission answers, session proofs, enforcement acknowledgments and terminal receipt entries.
+See the [signing API overview](api-overview.md) for each entry point and its guide.
 
 ## Security floors
 

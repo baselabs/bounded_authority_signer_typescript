@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import * as runtime from "../src/index.js";
 
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(REPO, "src");
@@ -82,4 +83,16 @@ test("exports: every src/ type reachable from a public declaration is exported f
   assert.deepEqual(problems, []);
   assert.ok(walked >= 40, `the walk reached ${walked} symbols`);
   assert.deepEqual(missing, [], `reachable from the public API but not exported by src/index.ts: ${missing.join(", ")}`);
+});
+
+
+test("exports: all purpose-scoped entry points are available at the package root", () => {
+  const entryPoints = [
+    runtime.signOfflineGrant, runtime.signDelegatedGrant, runtime.signBudgetAssertion, runtime.signBudgetWindow,
+    runtime.signSignedResponse, runtime.signDetachedArtifact, runtime.signQueryProjection, runtime.signPermissionAnswer,
+    runtime.signSessionProof, runtime.signEnforcementAcknowledgment, runtime.signTerminalReceipt, runtime.signAttestedGrant,
+    runtime.signV2AttestedGrant, runtime.checkReportGrant, runtime.signingPurpose, runtime.ed25519PurposeBackend,
+  ];
+  assert.equal(entryPoints.length, 16);
+  for (const entry of entryPoints) assert.equal(typeof entry, "function");
 });

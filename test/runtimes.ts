@@ -45,11 +45,13 @@ for (const lane of SELECTED) {
   test(`${lane}: BACKEND_ID is ${spec.expect}, and v1, v2 and v3 sign then verify (L2) with low-S holding (L3)`, (t) => {
     const r = run(lane, spec.expect);
     assert.equal(r.status, 0, r.stderr || r.stdout);
-    const report = JSON.parse(r.stdout) as { runtime: string; backend: string; ok: boolean; ms: number; checks: Record<string, boolean>; trials: number; highS: number };
+    const report = JSON.parse(r.stdout) as { runtime: string; backend: string; ok: boolean; ms: number; checks: Record<string, boolean>; profiles: Record<string, boolean>; trials: number; highS: number };
     assert.equal(report.backend, spec.expect);
     assert.ok(report.runtime.startsWith(lane.startsWith("node") ? "node" : lane), report.runtime);
     const failed = Object.entries(report.checks).filter(([, v]) => !v).map(([k]) => k);
     assert.deepEqual(failed, []);
+    assert.equal(Object.keys(report.profiles).length, 16);
+    assert.deepEqual(Object.keys(report.profiles).filter(kind => !report.profiles[kind]), []);
     assert.ok(Object.keys(report.checks).length >= 23, `${Object.keys(report.checks).length} checks`);
     assert.ok(report.highS > 0, "the L3 sample contains high-S raw signatures");
     assert.equal(report.ok, true);

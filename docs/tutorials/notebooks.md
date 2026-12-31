@@ -16,3 +16,5 @@ The exact published npm imports and saved outputs are visible in each notebook o
 - [Local loopback](notebooks/local-loopback.ipynb)
 - [Anchors and key transitions](notebooks/anchors-and-transitions.ipynb)
 - [Content assertions and action approvals](notebooks/content-signing.ipynb)
+- [Files, queries and responses](notebooks/files-queries-responses.ipynb)
+- [Offline delegation and budgets](notebooks/offline-delegation-budgets.ipynb)

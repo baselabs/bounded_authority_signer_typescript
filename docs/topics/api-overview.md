@@ -23,6 +23,22 @@ Use `signContentAssertion` or `signEs256ContentAssertion` for an application-def
 profile. Use `signActionApproval` or `signEs256ActionApproval` for one exact request revision.
 See [content signing](../how-to/content-signing.md) for both suites.
 
+## Ed25519 profiles
+
+| Artifact or check | Entry point | Integration guide |
+|---|---|---|
+| Offline grant or delegated grant | `signOfflineGrant`, `signDelegatedGrant` | [Offline grants and budgets](../how-to/offline-delegation.md) |
+| Cumulative spend or window allotment | `signBudgetAssertion`, `signBudgetWindow` | [Offline grants and budgets](../how-to/offline-delegation.md) |
+| Detached file or tool call, query or HTTP response | `signDetachedArtifact`, `signQueryProjection`, `signSignedResponse` | [Files, queries and responses](../how-to/files-queries-responses.md) |
+| Permission answer and session proof | `signPermissionAnswer`, `signSessionProof` | [Agent sessions](../how-to/agent-sessions.md) |
+| Enforcement acknowledgment and terminal entry | `signEnforcementAcknowledgment`, `signTerminalReceipt` | [Agent sessions](../how-to/agent-sessions.md) |
+| Attested issuer grant | `signAttestedGrant`, `signV2AttestedGrant` | [Role attestation](key-custody.md#require-an-issuer-role-attestation) |
+| Report coverage preflight | `checkReportGrant` | [Check grant coverage](../tutorials/getting-started.md#check-grant-coverage-before-signing) |
+| Purpose-scoped key custody | `ed25519PurposeBackend`, `signingPurpose` | [Purpose-scoped custody](key-custody.md#purpose-scoped-custody) |
+
+The profile signers accept `PurposeSigningBackend` and return `ProfileSignerResult`. Use
+the [error guide](../how-to/errors.md#profile-refusals) for its closed error codes.
+
 ## Inputs
 
 Derive `castArguments` from the request the holder sends. Use the verifier's `Tagged` type for

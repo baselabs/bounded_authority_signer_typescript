@@ -14,7 +14,7 @@ and install [tsx](https://www.npmjs.com/package/tsx) to run the TypeScript.
 <!-- readme-sample: setup -->
 ```bash
 npm init -y && npm pkg set type=module
-npm install @bounded-authority-protocol/signer@3.0.0 @bounded-authority-protocol/verifier@3.0.1
+npm install @bounded-authority-protocol/signer@3.1.0 @bounded-authority-protocol/verifier@3.1.0
 npm install --save-dev tsx
 ```
 
@@ -130,3 +130,37 @@ Every signer returns `{ ok: true, value }` or `{ ok: false, error }`; check `ok`
 
 For the same flow with WebCrypto keys or examples of other wire profiles, open the
 [executable notebooks](notebooks.md).
+
+## Check grant coverage before signing
+
+Call `checkReportGrant(report, { major, holderPublicKey, issuedAt, bounds? })` to check coverage
+before asking custody to sign. Use major 1 for loopback. Major 2 accepts standard, offline
+and delegated grants. The check reads the presented grant and compares the holder
+thumbprint, issuance window, operation and selectors in that order. The receiver must still
+authenticate the grant and proof, apply its own trust policy and reserve replay.
+
+<!-- readme-sample: run -->
+```ts
+import { checkReportGrant, signV2Grant } from "@bounded-authority-protocol/signer";
+import { testKeyHandle } from "./key-handle.js";
+
+const issuer = testKeyHandle("catalogue-issuer", "issuer");
+const holder = testKeyHandle("catalogue-reader");
+const grant = await signV2Grant({
+  issuer: "catalogue", grantId: "catalogue-read", audiences: ["reader"], issuedAt: 10, notBefore: 11, expiresAt: 60,
+  holderThumbprint: await holder.thumbprint(), operations: [{ name: "read", selectors: ["all"] }],
+}, issuer);
+if (!grant.ok) throw new Error(grant.error);
+const report = { grantCompact: grant.value.grant, operation: "read", method: "POST", targetUri: "https://catalogue.example/read",
+  invocationId: "123e4567-e89b-42d3-a456-426614174001", castArguments: { t: "null" as const } };
+const options = { major: 2 as const, holderPublicKey: await holder.publicKey(), issuedAt: 20 };
+const covered = checkReportGrant(report, options);
+const outside = checkReportGrant({ ...report, operation: "write" }, options);
+if (!covered.ok || outside.ok || outside.error !== "operation_mismatch") throw new Error("coverage check");
+console.log("Read covered. Write refused before signing.");
+```
+
+<!-- readme-output -->
+```text
+Read covered. Write refused before signing.
+```

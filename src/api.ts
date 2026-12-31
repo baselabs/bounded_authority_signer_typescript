@@ -423,18 +423,24 @@ export async function signGrant(input: GrantInput, handle: KeyHandle, opts: Sign
   const identity = await resolveIssuerIdentity(handle);
   if (identity === undefined) { emit("error"); return err("invalid_key_handle"); }
 
-  const grant: GrantProducer = {
-    keyId: identity.keyId, issuer: input.issuer, grantId: input.grantId, audiences: [...input.audiences],
-    issuedAt: input.issuedAt, notBefore: input.notBefore, expiresAt: input.expiresAt,
-    holderThumbprint: input.holderThumbprint, operations: [...input.operations],
-  };
-  const produced = grantSigningInput(grant, opts.bounds);
-  if (!produced.ok || selectorsHoldIntegralFloat(input.operations)) { emit("error"); return err("producer_error"); }
+  const produced = produceGrant(input, identity.keyId, opts.bounds);
+  if (!produced.ok) { emit("error"); return err("producer_error"); }
 
   const assembled = await signAndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, opts.bounds, assemblers.standard);
   if (!assembled.ok) { emit("error"); return assembled; }
   emit("stop");
   return ok({ grant: assembled.value });
+}
+
+/** @internal */
+export function produceGrant(input: GrantInput, keyId: string, bounds?: Bounds) {
+  const grant: GrantProducer = {
+    keyId: keyId, issuer: input.issuer, grantId: input.grantId, audiences: [...input.audiences],
+    issuedAt: input.issuedAt, notBefore: input.notBefore, expiresAt: input.expiresAt,
+    holderThumbprint: input.holderThumbprint, operations: [...input.operations],
+  };
+  const produced = grantSigningInput(grant, bounds);
+  return produced.ok && selectorsHoldIntegralFloat(input.operations) ? { ok: false as const } : produced;
 }
 
 /**

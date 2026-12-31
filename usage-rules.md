@@ -75,3 +75,11 @@ Use [verified facts](docs/topics/concepts.md) as input to the host's trust, poli
 atomic replay checks. Treat browser verification as display-only. A script that can reach a
 non-extractable key can still use it. Keep deadlines, retries, transport, storage and key lifecycle
 in the host.
+
+## Restrict custody by artifact purpose
+
+For the [Ed25519 profiles](docs/topics/api-overview.md#ed25519-profiles), pass a
+`PurposeSigningBackend`. Resolve the public identity and immutable version together.
+Sign with that version after checking its own purpose assignment and `signingPurpose(message)`.
+Refuse retired versions. Use the approval functions for `bap-action-approval/1` and use
+`checkReportGrant` to check local coverage before signing a report.

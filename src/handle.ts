@@ -216,3 +216,19 @@ export function emitter<K extends string>(opts: unknown, kind: K): (phase: Phase
     }
   };
 }
+
+/** @internal */
+export function capturePublicIdentity(snapshot: object, check: KeyCheck) {
+  const keyVersion = ownValue(snapshot, "keyVersion");
+  const keyId = ownValue(snapshot, "keyId");
+  const raw = ownValue(snapshot, "publicKey");
+  if (typeof keyVersion !== "string" || keyVersion.length === 0 ||
+      typeof keyId !== "string" || keyId.length === 0 || !(raw instanceof Uint8Array)) return undefined;
+  const publicKey = new Uint8Array(raw);
+  return check(publicKey) ? { keyVersion, keyId, publicKey } : undefined;
+}
+
+/** @internal */
+export function copyCustodySnapshot<T extends { readonly publicKey: Uint8Array }>(key: T): T {
+  return Object.freeze({ ...key, publicKey: new Uint8Array(key.publicKey) });
+}

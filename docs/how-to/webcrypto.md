@@ -160,3 +160,39 @@ closure; `JSON.stringify(handle)` is `{}`.
   stays display-only.
 
 See [Compatibility](../topics/compatibility.md) for the runtime and browser requirements.
+
+## Purpose-scoped Ed25519 custody
+
+Use `ed25519PurposeBackend(pair, { keyId, keyVersion, purposes })` for the Ed25519 profile signers.
+Its signing method checks the captured version, its assigned purposes, and the message's purpose.
+A terminal receipt uses an unencoded JSON payload and needs this backend or a custom custodian
+that supports it. See [key custody](../topics/key-custody.md#purpose-scoped-custody) for rotation.
+
+The profile guides share this helper for disposable keys. It also returns a role-based handle
+for the ordinary grant signers.
+
+<!-- readme-sample: file-dom profile-keys.ts -->
+```ts
+import { ed25519KeyHandle, ed25519PurposeBackend, type KeyRole, type SigningPurpose } from "@bounded-authority-protocol/signer";
+
+export function take<T>(result: { ok: true; value: T } | { ok: false; error?: string }): T {
+  if (!result.ok) throw new Error(result.error ?? "verification refused");
+  return result.value;
+}
+
+export async function profileKey(keyId: string, purposes: readonly SigningPurpose[], role: KeyRole = "holder") {
+  let pair: CryptoKeyPair | undefined;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      pair = await crypto.subtle.generateKey({ name: "Ed25519" }, false, ["sign", "verify"]) as CryptoKeyPair;
+      break;
+    } catch (error) {
+      if ((error as { name?: string }).name !== "OperationError" || attempt === 2) throw error;
+    }
+  }
+  if (pair === undefined) throw new Error("key generation failed");
+  const backend = take(await ed25519PurposeBackend(pair, { keyId, keyVersion: keyId + "-v1", purposes }));
+  const handle = take(await ed25519KeyHandle(pair, { keyId, role }));
+  return { pair, backend, handle, publicKey: await handle.publicKey(), keyId };
+}
+```

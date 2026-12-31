@@ -36,6 +36,9 @@ import {
 import type { Es256KeyHandle } from "./apiV3.js";
 import { normalizeLowS } from "./es256.js";
 import { err, ok, ownValue, type KeyHandle, type KeyRole, type SignerResult } from "./handle.js";
+import type { ProfileSignerResult } from "./profile-signing.js";
+import { capturePurposes, signingPurpose, type SigningPurpose } from "./purpose.js";
+import type { PurposeKeySnapshot, PurposeSigningBackend } from "./versioned-key.js";
 import { ecThumbprint, isOnCurveP256 } from "./v3.js";
 
 // --- public types: structural only (no DOM or Node global type in any public declaration) ---
@@ -261,7 +264,10 @@ function buildHandle(suite: Suite, subtle: Subtle, privateKey: unknown, snapshot
   });
 }
 
-async function keyHandle(suite: Suite, pair: unknown, opts: unknown): Promise<SignerResult<KeyHandle & Es256KeyHandle>> {
+async function withKeyPair<O, T>(
+  suite: Suite, pair: unknown, readConfiguration: () => O | undefined,
+  build: (subtle: Subtle, privateKey: unknown, snapshot: KeySnapshot, options: O) => T,
+): Promise<SignerResult<T>> {
   let raw: Uint8Array | undefined;
   try {
     // 1. Runtime gate. Outside a secure context there is no crypto.subtle and no CryptoKey; nothing the
@@ -269,7 +275,7 @@ async function keyHandle(suite: Suite, pair: unknown, opts: unknown): Promise<Si
     const subtle = SUBTLE;
     if (subtle === undefined || GETTERS === undefined || CLONE === undefined) return err("invalid_key_handle");
     // 2. Options.
-    const options = readOptions(opts);
+    const options = readConfiguration();
     if (options === undefined) return err("invalid_key_handle");
     // 3. Each key is read from the pair exactly once, from an own data property; every fact about it
     //    comes from the brand-checked getters.
@@ -302,12 +308,17 @@ async function keyHandle(suite: Suite, pair: unknown, opts: unknown): Promise<Si
     // 8. Acceptability and the probe signature; 9. the snapshot (its own copy of the bytes).
     const snapshot = await admitKeyPair(suite, raw, privateKey);
     if (snapshot === undefined) return err("invalid_key_handle");
-    return ok(buildHandle(suite, subtle, privateKey, snapshot, options));
+    return ok(build(subtle, privateKey, snapshot, options));
   } catch {
     return err("invalid_key_handle");
   } finally {
     raw?.fill(0);
   }
+}
+
+function keyHandle(suite: Suite, pair: unknown, options: unknown): Promise<SignerResult<KeyHandle & Es256KeyHandle>> {
+  return withKeyPair(suite, pair, () => readOptions(options),
+    (subtle, privateKey, snapshot, captured) => buildHandle(suite, subtle, privateKey, snapshot, captured));
 }
 
 /**
@@ -382,4 +393,75 @@ export function ed25519KeyHandle(pair: WebCryptoKeyPairLike, opts?: WebCryptoHan
  */
 export function es256KeyHandle(pair: WebCryptoKeyPairLike, opts?: WebCryptoHandleOptions): Promise<SignerResult<Es256KeyHandle>> {
   return keyHandle("ES256", pair, opts);
+}
+
+
+/**
+ * The immutable key version and permitted purposes for a WebCrypto custody backend.
+ * @category Key custody
+ */
+export interface WebCryptoPurposeOptions {
+  /** Protected-header key identifier. */
+  readonly keyId: string;
+  /** Immutable identifier for this key version. */
+  readonly keyVersion: string;
+  /** Duplicate-free purposes assigned to this version. */
+  readonly purposes: readonly SigningPurpose[];
+}
+
+function readPurposeOptions(source: unknown): WebCryptoPurposeOptions | undefined {
+  if (source === null || typeof source !== "object" ||
+      Reflect.ownKeys(source).some(k => k !== "keyId" && k !== "keyVersion" && k !== "purposes")) return undefined;
+  const keyId = ownValue(source, "keyId");
+  const keyVersion = ownValue(source, "keyVersion");
+  const purposes = capturePurposes(ownValue(source, "purposes"));
+  if (typeof keyId !== "string" || keyId.length === 0 || typeof keyVersion !== "string" ||
+      keyVersion.length === 0 || purposes === undefined) return undefined;
+  return { keyId, keyVersion, purposes };
+}
+
+/**
+ * Build fixed-version custody for a caller-owned non-extractable Ed25519 WebCrypto pair.
+ * A request must name this version, a permitted purpose, and bytes that classify as that purpose.
+ * Replace the backend when rotating the pair. For a backend that spans rotations and retires
+ * versions, implement {@link PurposeSigningBackend} over a key registry you control.
+ *
+ * @category Key custody
+ * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/webcrypto.md#purpose-scoped-ed25519-custody)
+ * @example
+ * <!-- readme-sample: run-dom -->
+ * ```ts
+ * import { ed25519PurposeBackend } from "@bounded-authority-protocol/signer";
+ * let pair: CryptoKeyPair | undefined;
+ * for (let attempt = 0; attempt < 3; attempt++) {
+ *   try {
+ *     pair = await crypto.subtle.generateKey({ name: "Ed25519" }, false, ["sign", "verify"]) as CryptoKeyPair;
+ *     break;
+ *   } catch (error) {
+ *     if ((error as { name?: string }).name !== "OperationError" || attempt === 2) throw error;
+ *   }
+ * }
+ * if (pair === undefined) throw new Error("key generation failed");
+ * const made = await ed25519PurposeBackend(pair, {
+ *   keyId: "response-key", keyVersion: "1", purposes: ["signed_response"],
+ * });
+ * if (!made.ok || (await made.value.resolve()).keyId !== "response-key") throw new Error("key admission");
+ * console.log("ed25519PurposeBackend: custody ready");
+ * ```
+ * <!-- readme-output -->
+ * ```text
+ * ed25519PurposeBackend: custody ready
+ * ```
+ */
+export function ed25519PurposeBackend(pair: WebCryptoKeyPairLike, options: WebCryptoPurposeOptions): Promise<ProfileSignerResult<PurposeSigningBackend>> {
+  return withKeyPair("Ed25519", pair, () => readPurposeOptions(options), (subtle, privateKey, identity, captured) => Object.freeze({
+    resolve: () => Object.freeze({ ...captured, publicKey: identity.publicKey.slice() }),
+    sign: async (snapshot: PurposeKeySnapshot, purpose: SigningPurpose, message: Uint8Array) => {
+      if (!(message instanceof Uint8Array)) throw new TypeError("signing input");
+      const bytes = new Uint8Array(message);
+      if (ownValue(snapshot, "keyVersion") !== captured.keyVersion || ownValue(snapshot, "keyId") !== captured.keyId ||
+          !captured.purposes.includes(purpose) || signingPurpose(bytes) !== purpose) throw new TypeError("key version or purpose");
+      return new Uint8Array(await subtleSign(subtle, signAlgorithm("Ed25519"), privateKey, bytes));
+    },
+  }));
 }

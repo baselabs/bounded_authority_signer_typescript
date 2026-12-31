@@ -41,6 +41,11 @@ import {
   signV3Report, signV3Anchor, signV3Grant, signV3KeyTransition,
   signContentAssertion, signEs256ContentAssertion, signActionApproval, signEs256ActionApproval,
   type SigningBackend, type ContentAssertionInput, type ActionApprovalInput,
+  signOfflineGrant, signDelegatedGrant, signBudgetAssertion, signBudgetWindow, signSignedResponse,
+  signDetachedArtifact, signQueryProjection, signPermissionAnswer, signSessionProof, signEnforcementAcknowledgment,
+  signTerminalReceipt, signAttestedGrant, signV2AttestedGrant, checkReportGrant, signingPurpose, ed25519PurposeBackend,
+  type ProfileSignerResult, type ProfileSignerErrorCode, type PurposeSigningBackend, type PurposeKeySnapshot,
+  type SigningPurpose, type AttestedGrantOptions, type WebCryptoPurposeOptions,
   type KeyHandle, type Es256KeyHandle, type SignerResult, type Envelope, type ReportInput, type GrantInput,
   type V2GrantInput, type V2SelectorInput, type V3GrantInput, type SignerErrorCode,
   ed25519KeyHandle, es256KeyHandle, type WebCryptoKeyLike, type WebCryptoKeyPairLike, type WebCryptoHandleOptions,
@@ -59,6 +64,23 @@ export async function content(input: ContentAssertionInput, approval: ActionAppr
     signActionApproval(approval, backend), signEs256ActionApproval(approval, backend),
   ]);
 }
+export const profiles = [
+  signOfflineGrant, signDelegatedGrant, signBudgetAssertion, signBudgetWindow, signSignedResponse,
+  signDetachedArtifact, signQueryProjection, signPermissionAnswer, signSessionProof, signEnforcementAcknowledgment,
+  signTerminalReceipt, signAttestedGrant, signV2AttestedGrant, checkReportGrant, signingPurpose, ed25519PurposeBackend,
+] as const;
+export async function purposive(input: GrantInput, pair: WebCryptoKeyPairLike, opts: WebCryptoPurposeOptions, attested: AttestedGrantOptions):
+    Promise<ProfileSignerResult<unknown>> {
+  const made = await ed25519PurposeBackend(pair, opts);
+  if (!made.ok) return made;
+  const backend: PurposeSigningBackend = made.value;
+  const snapshot: PurposeKeySnapshot = await backend.resolve();
+  const purpose: SigningPurpose | undefined = snapshot.purposes[0];
+  const result = await signAttestedGrant(input, backend, attested);
+  if (result.ok) return result;
+  const error: ProfileSignerErrorCode = result.error;
+  return { ok: false, error };
+}
 export const all = [signAnchor, signKeyTransition, signV2Anchor, signV2KeyTransition, signV3Anchor, signV3KeyTransition, lte] as const;
 // The key-handle factories take a structural pair: no DOM or Node global type is needed to call them.
 export async function keyHandles(pair: WebCryptoKeyPairLike, key: WebCryptoKeyLike, opts: WebCryptoHandleOptions) {
@@ -73,8 +95,10 @@ export async function keyHandles(pair: WebCryptoKeyPairLike, key: WebCryptoKeyLi
 const CONSUMER_JS = `
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { p256 } from "@noble/curves/nist.js";
-import { BACKEND_ID, actionApproval, boundsMaximum, checkEnvelope, thumbprint, base64urlEncode, utf8Str, v2, v3 } from "${VERIFIER}";
-import { ed25519KeyHandle, es256KeyHandle, signActionApproval, signEs256ActionApproval, signGrant, signReport, signV2Grant, signV2Report, signV3Grant, signV3Report } from "${NAME}";
+import { BACKEND_ID, actionApproval, boundsMaximum, checkEnvelope, thumbprint, base64urlEncode, detachedArtifact, offlineGrant, sha256, utf8Str, v2, v3 } from "${VERIFIER}";
+import { ed25519KeyHandle, ed25519PurposeBackend, es256KeyHandle, signActionApproval, signEs256ActionApproval, signGrant, signReport,
+  signV2Grant, signV2Report, signV3Grant, signV3Report, signOfflineGrant, signDetachedArtifact,
+  signTerminalReceipt, checkReportGrant, signingPurpose } from "${NAME}";
 const b64 = (b) => utf8Str(base64urlEncode(b));
 const edHandle = (role) => {
   const { secretKey, publicKey } = ed25519.keygen();
@@ -126,6 +150,37 @@ const out = { backend: BACKEND_ID };
   out.webcrypto = e.ok && checkEnvelope(e.value.grant, e.value.proof, expected(await raw(edIss))).ok &&
     e3.ok && v3.checkEnvelope(e3.value.grant, e3.value.proof, expected(await raw(ecIssPair))).ok &&
     !extractable.ok && extractable.error === "invalid_key_handle"; }
+{
+  const holder = edHandle("holder");
+  const pair = await globalThis.crypto.subtle.generateKey({ name: "Ed25519" }, false, ["sign", "verify"]);
+  const root = await ed25519PurposeBackend(pair, { keyId: "issuer-key", keyVersion: "v1", purposes: ["offline_grant", "federation_envelope"] });
+  const publicKey = (await root.value.resolve()).publicKey;
+  const grant = await signOfflineGrant({ ...grantInput(holder.handle.thumbprint(), ["all"]),
+    limits: { count: 1, currency: "USD", value: 20, windowEnd: 1800, freshness: 30 } }, root.value);
+  const grantCompact = grant.value.grant;
+  const expectedGrant = { issuer: ISS, audience: AUD, evaluationTime: 1500, clockSkew: 0 };
+  const trustedIssuer = { keyId: "issuer-key", publicKey };
+  const reportInput = report(grantCompact);
+  const record = { amount: 1, unit: "count", endpoint: "catalogue", eventTime: 1500, grantId: "urn:example:grant:t",
+    invocationId: INV, operation: "transfer", sequence: 1 };
+  const recordBytes = detachedArtifact.consumptionRecord.encode(record).value;
+  const snapshot = { keyId: "holder-key", keyVersion: "v1", publicKey: holder.publicKey, purposes: ["artifact_proof"] };
+  const signedFile = await signDetachedArtifact({ ...reportInput, artifactFormat: "io.bounded-authority/consumption-record",
+    artifactDigest: detachedArtifact.artifactDigest(recordBytes).value }, {
+    resolve: () => snapshot,
+    sign(captured, purpose, input) {
+      if (captured.keyVersion !== snapshot.keyVersion || !snapshot.purposes.includes(purpose) ||
+          signingPurpose(input) !== purpose) throw new Error("custody scope");
+      return holder.handle.sign(input);
+    },
+  }, opts);
+  const receipt = await signTerminalReceipt({ contentDigest: "sha-256:" + b64(sha256(new TextEncoder().encode("receipt"))) }, root.value, { issuedAt: 1500 });
+  out.profiles = offlineGrant.verifyGrant(grantCompact, trustedIssuer, expectedGrant).ok &&
+    checkReportGrant(reportInput, { major: 2, holderPublicKey: holder.publicKey, issuedAt: 1500 }).ok &&
+    signedFile.ok && detachedArtifact.consumptionRecord.check(grantCompact, signedFile.value.proof, recordBytes,
+      { ...expectedGrant, trustedIssuer, record, castArguments: args, proofMaxAge: 300, nonce: { kind: "not_required" } }).ok &&
+    receipt.ok && receipt.value.signature.protected.b64 === false;
+}
 for (const [suite, createKey, produce, verify] of [
   ["eddsa", edHandle, signActionApproval, actionApproval.verifyEddsa],
   ["es256", ecHandle, signEs256ActionApproval, actionApproval.verifyEs256],
@@ -215,7 +270,7 @@ test("the exports map closes deep imports: every dist path refuses, on each runt
     return run(c, rest, consumer).trim();
   };
   for (const [runtime, { cmd, code }] of Object.entries(expected)) {
-    for (const p of ["dist/src/index.js", "dist/src/es256.js", "dist/src/apiV2.js", "dist/src/webcrypto.js", "dist/src/es256"]) {
+    for (const p of ["dist/src/index.js", "dist/src/es256.js", "dist/src/apiV2.js", "dist/src/webcrypto.js", "dist/src/profile-grants.js", "dist/src/profile-proofs.js", "dist/src/report-grant.js", "dist/src/es256"]) {
       assert.equal(probe(cmd, `${NAME}/${p}`), code, `${runtime}: ${p}`);
     }
   }
@@ -223,7 +278,10 @@ test("the exports map closes deep imports: every dist path refuses, on each runt
 
 test("the tarball ships the built package and no source, tests or tools", () => {
   const files = run("tar", ["-tzf", tarball], scratch).split("\n").filter(Boolean);
-  for (const f of ["package/dist/src/index.js", "package/dist/src/index.d.ts", "package/dist/src/apiV2.js", "package/dist/src/es256.js", "package/dist/src/webcrypto.js", "package/dist/src/webcrypto.d.ts", "package/LICENSE", "package/NOTICE", "package/SECURITY.md", "package/CHANGELOG.md", "package/CONTRIBUTING.md", "package/IPR.md", "package/usage-rules.md", "package/docs/tutorials/getting-started.md", "package/docs/tutorials/notebooks/grant-and-proof.ipynb"]) {
+  for (const f of ["package/dist/src/index.js", "package/dist/src/index.d.ts", "package/dist/src/apiV2.js", "package/dist/src/es256.js", "package/dist/src/webcrypto.js", "package/dist/src/webcrypto.d.ts", "package/LICENSE", "package/NOTICE", "package/SECURITY.md", "package/CHANGELOG.md", "package/CONTRIBUTING.md", "package/IPR.md", "package/usage-rules.md", "package/docs/tutorials/getting-started.md", "package/docs/tutorials/notebooks/grant-and-proof.ipynb",
+    "package/docs/tutorials/notebooks/files-queries-responses.ipynb", "package/docs/tutorials/notebooks/offline-delegation-budgets.ipynb",
+    "package/docs/how-to/files-queries-responses.md", "package/docs/how-to/offline-delegation.md", "package/docs/how-to/agent-sessions.md",
+    "package/dist/src/profile-grants.d.ts", "package/dist/src/profile-proofs.d.ts", "package/dist/src/report-grant.d.ts"]) {
     assert.ok(files.includes(f), `${f} is packed`);
   }
   assert.ok(!files.some((f) => /^package\/(src|test|tools|web|browser)\//.test(f)), "no source, tests, tools or pages");
@@ -246,10 +304,10 @@ for (const [label, args, want] of [
   ["deno", ["deno", "run", "--allow-read", "--allow-env", "main.mjs"], "portable"],
   ["bun", ["bun", "main.mjs"], "portable"],
 ] as const) {
-  test(`consumer runtime: ${label}: the verifier resolves the ${want} backend; envelopes and approvals sign then verify`, () => {
+  test(`consumer runtime: ${label}: the verifier resolves the ${want} backend; envelopes, profiles and approvals sign then verify`, () => {
     const [cmd, ...rest] = args;
     const out = JSON.parse(run(cmd, [...rest], consumer).trim()) as Record<string, unknown>;
-    assert.deepEqual(out, { backend: want, v1: true, v2: true, v3: true, webcrypto: true, eddsa: true, es256: true });
+    assert.deepEqual(out, { backend: want, v1: true, v2: true, v3: true, webcrypto: true, profiles: true, eddsa: true, es256: true });
   });
 }
 

@@ -17,6 +17,7 @@ import {
 } from "../src/index.js";
 import { resolveIssuerIdentity, resolveKeyIdentity, resolvePublicKey, type KeyHandle, type KeyRole } from "../src/handle.js";
 import { signatureVerifies } from "../src/sign.js";
+import { custody, keyId, profileCases } from "./lanes/profiles.js";
 import { amountArgs, handleFor, rawKey } from "./helpers.js";
 
 const unhex = (h: string): Uint8Array => Uint8Array.from(Buffer.from(h, "hex"));
@@ -169,5 +170,20 @@ test("w2: the self-verify refuses a signature whose key is any weak vector", () 
   const message = new TextEncoder().encode("protected.payload");
   for (const { name, key } of WEAK_KEYS) {
     assert.equal(signatureVerifies(message, FORGED, key), false, name);
+  }
+});
+
+
+test("purpose-scoped signing refuses every weak public key before calling sign", async () => {
+  const { cases } = await profileCases();
+  for (const entry of cases) {
+    const { backend, calls } = custody({ key: entry.key, keyId, purposes: [entry.purpose] });
+    for (const { name, key } of WEAK_KEYS) {
+      const result = await entry.invoke({
+        ...backend, async resolve() { return { ...await backend.resolve(), publicKey: key }; },
+      });
+      assert.deepEqual(result, { ok: false, error: "invalid_key_handle" }, `${entry.kind} / ${name}`);
+      assert.deepEqual(calls.splice(0), ["resolve"], `${entry.kind} / ${name}`);
+    }
   }
 });
