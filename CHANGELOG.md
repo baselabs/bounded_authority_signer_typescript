@@ -7,6 +7,14 @@ category: Package policies
 
 This changelog records package changes for signer users planning an upgrade.
 
+## [Unreleased]
+
+### Changed
+
+- List the protocol profiles this package signs in
+  [Compatibility](docs/topics/compatibility.md#protocol-coverage).
+- Remove maintainer procedures from the contributor guide.
+
 ## [3.0.0] (2026-12-03)
 
 Signer 3.0.0 requires verifier `^3.0.0`. The signer's public API now uses the verifier 3.x

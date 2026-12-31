@@ -22,7 +22,7 @@ proofs from the merge-base diff, including staged, unstaged and untracked paths.
 defaults to `origin/main`. Stage new source and documentation files so the tracked-file checks see them.
 Shared inputs select all proofs.
 
-Preserve owner-dispatched publication and Pages triggers, environments and keys. Contributors
+Preserve maintainer-dispatched publication and Pages triggers, environments and keys. Contributors
 leave pushing, landing, publication, tags, deploys and dispatches to maintainers. Preserve the
 shared toolchain reader byte for byte. Keep workflow action pins, checkout credential settings,
 frozen installs and the installed-version check after each matching toolchain setup.

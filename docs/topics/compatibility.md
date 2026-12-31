@@ -33,6 +33,13 @@ The Deno and Bun baselines are qualified versions. Linux WebKit results cover th
 Check Safari and other deployment engines against their own WebCrypto capabilities.
 [WebCrypto compatibility data](https://github.com/mdn/browser-compat-data/blob/main/api/SubtleCrypto.json)
 
+## Protocol coverage
+
+This package signs contract-majors 1, 2 and 3, the local-loopback profile, content assertions and
+action approvals. It does not sign the profiles added in protocol release 2.1.0, such as signed
+files and tool calls, delegation, offline grants, budgets and agent sessions. Use the Elixir
+[report adapter](https://hex.pm/packages/bounded_authority_report_adapter) 2.1 or later for those.
+
 ## Security floors
 
 | Affected signer versions | Floor | Reason |

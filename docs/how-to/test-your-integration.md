@@ -19,7 +19,6 @@ Use these checks when testing an issuer, holder or receiver that integrates the 
 - If your handle reaches a remote custodian, test a `sign()` that rejects and one that signs with
   another key: both must give `signing_failed`.
 
-
 Exercise the real custody path you will deploy, including key rotation between attempts. Assert
 all of the following at the resource boundary: a valid request verifies; changed method, URI,
 operation or typed arguments refuses; an expired grant and a different holder refuses; a selector
