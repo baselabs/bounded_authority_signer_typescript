@@ -157,7 +157,7 @@ test("integral floats in selectors never reach custody in the four new grant sig
     const result = await entry.invoke(backend, { ...entry.input, operations: [{ name: operation, selectors: [
       { kind: "equals", path: ["count"], value },
     ] }] });
-    assert.deepEqual(result, refusal("producer_error"));
+    assert.deepEqual(result, { ok: false, error: "producer_error" });
     assert.deepEqual(calls, []);
   }
 });
