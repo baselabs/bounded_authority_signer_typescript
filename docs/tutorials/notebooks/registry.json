@@ -4,7 +4,7 @@
   "version": "3.0.0",
   "packages": {
     "@bounded-authority-protocol/signer": "3.0.0",
-    "@bounded-authority-protocol/verifier": "3.0.0"
+    "@bounded-authority-protocol/verifier": "3.0.1"
   },
   "notebooks": [
     {

@@ -19,7 +19,7 @@ test("the package declaration describes the public signer and its only JavaScrip
   assert.equal(manifest.main, manifest.exports["."].default.slice(2));
   assert.equal(manifest.types, manifest.exports["."].types.slice(2));
   assert.ok(existsSync(new URL("../src/index.ts", import.meta.url)));
-  assert.deepEqual(manifest.dependencies, { "@bounded-authority-protocol/verifier": "^3.0.0" });
+  assert.deepEqual(manifest.dependencies, { "@bounded-authority-protocol/verifier": "^3.0.1" });
   assert.ok(manifest.files.includes("dist"));
   for (const entry of manifest.files) {
     if (entry !== "dist") assert.ok(existsSync(new URL(`../${entry}`, import.meta.url)), `missing package input: ${entry}`);

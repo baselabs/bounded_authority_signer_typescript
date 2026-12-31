@@ -7,28 +7,23 @@ category: Package policies
 
 This changelog records package changes for signer users planning an upgrade.
 
-## [Unreleased]
+## [3.0.0] (2026-12-31)
+
+Signer 3.0.0 requires verifier `^3.0.1`. The signer's public API now uses the verifier 3.x
+definitions of `Bounds` and `Tagged`. If you use signer 2.x, upgrade both packages to 3.x
+together and rebuild your TypeScript project.
 
 ### Changed
 
 - List the protocol profiles this package signs in
   [Compatibility](docs/topics/compatibility.md#protocol-coverage).
 - Remove maintainer procedures from the contributor guide.
-
-## [3.0.0] (2026-12-03)
-
-Signer 3.0.0 requires verifier `^3.0.0`. The signer's public API now uses the verifier 3.x
-definitions of `Bounds` and `Tagged`. If you use signer 2.x, upgrade both packages to 3.x
-together and rebuild your TypeScript project.
-
-### Changed
-
 - Group the TypeDoc guides by reader task and collect runtime support and security floors in
   [Compatibility](docs/topics/compatibility.md). Ship the guides and Deno notebooks
   in the package under their new paths.
 
 - The verifier's succession API now takes signed compacts and separate expected contexts.
-- Update Playwright to 1.65.2 and use its matching browser image. Update globals to 17.15.0.
+- Update Playwright to 1.66.1 and use its matching browser image. Update globals to 17.15.1.
 
 - Report a stage awaiting owner approval as job output `publication=staged` with its
   SHA-512 instead of failing the publish run; `published-notebooks` runs only when npm serves the
