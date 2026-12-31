@@ -484,7 +484,7 @@ test("mutations: backend error classification, low-S, approver role and key admi
       ['if (!signatureIsValid(message, signature, key.publicKey)) return err("signing_failed");', "", requireSigningError],
       ['suite === "es256" ? normalizeLowS(raw) : raw', "raw", requireLowS],
       ['(approverRole !== undefined && role !== approverRole)', "false", requireRole],
-      ["ed25519Key(publicKey, approverRole !== undefined)", "ed25519Key(publicKey)", requireTorsionFreeKey],
+      ["ed25519Key(key, approverRole !== undefined)", "ed25519Key(key)", requireTorsionFreeKey],
     ] as const) {
       await witness(current);
       assert.equal(original.split(before).length, 2, "mutation has exactly one target");

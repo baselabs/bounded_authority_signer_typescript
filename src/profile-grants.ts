@@ -3,7 +3,7 @@ import {
 } from "@bounded-authority-protocol/verifier";
 import { produceGrant, type GrantCompact, type GrantInput } from "./api.js";
 import { produceV2Grant, toProducerOperations, type V2GrantInput, type V2SelectorInput } from "./apiV2.js";
-import { bytes, dataObject, digest, fields, integer, strings, text } from "./capture.js";
+import { bytes, dataObject, nonzeroDigest, fields, integer, strings, text } from "./capture.js";
 import {
   profileCompact, profileError, profileOk, profileSign, type AttestationSignOptions, type AttestedGrantOptions,
   type ProfileSignOptions, type ProfileSignerResult,
@@ -187,7 +187,7 @@ export function signDelegatedGrant(input: DelegatedGrantInput, backend: PurposeS
 export function signBudgetAssertion(input: BudgetAssertionInput, backend: PurposeSigningBackend, options?: AttestationSignOptions): Promise<ProfileSignerResult<SignedBudgetAssertion>> {
   return profileSign("budget_assertion", "budget_assertion", "invalid_budget_assertion", backend, options, ["bounds", "roleAttestation"],
     () => profileOk(fields<BudgetAssertionInput>(input, {
-      jti: text, iss: text, aud: text, grantDigest: digest, currency: text,
+      jti: text, iss: text, aud: text, grantDigest: nonzeroDigest, currency: text,
       cap: integer, spent: integer, seq: integer, windowStart: integer, windowEnd: integer, iat: integer,
     })),
     (assertion, key, { bounds }) => profileCompact(
@@ -216,7 +216,7 @@ export function signBudgetAssertion(input: BudgetAssertionInput, backend: Purpos
 export function signBudgetWindow(input: BudgetWindowInput, backend: PurposeSigningBackend, options?: AttestationSignOptions): Promise<ProfileSignerResult<SignedBudgetWindow>> {
   return profileSign("budget_window", "budget_window", "invalid_budget_window", backend, options, ["bounds", "roleAttestation"],
     () => profileOk(fields<BudgetWindowInput>(input, {
-      jti: text, iss: text, aud: text, budget: text, unit: text, grantDigest: digest,
+      jti: text, iss: text, aud: text, budget: text, unit: text, grantDigest: nonzeroDigest,
       allot: integer, seq: integer, windowStart: integer, windowEnd: integer, iat: integer, nbf: integer, exp: integer,
     }, {}, true)),
     (window, key, { bounds }) => profileCompact(

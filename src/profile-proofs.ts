@@ -3,7 +3,7 @@ import {
   queryProjection, sessionBounds, signedResponse, strUtf8, utf8Str, v2, type Bounds,
 } from "@bounded-authority-protocol/verifier";
 import type { Envelope } from "./api.js";
-import { bytes, dataObject, digest, fields, integer, strings, text } from "./capture.js";
+import { bytes, dataObject, nonzeroDigest, fields, integer, strings, text } from "./capture.js";
 import { defaultProofId } from "./proof-id.js";
 import {
   profileCompact, profileError, profileOk, profileSign, type ProfileSignOptions, type ProfileSignerResult,
@@ -171,7 +171,7 @@ function artifactCompact(input: DetachedArtifactInput, key: ResolvedPurposeKey, 
 export function signSignedResponse(input: SignedResponseInput, backend: PurposeSigningBackend, options?: ProfileSignOptions): Promise<ProfileSignerResult<SignedResponseCompact>> {
   return profileSign("signed_response", "signed_response", "invalid_signed_response", backend, options, ["bounds"],
     () => profileOk(fields<SignedResponseInput>(input, {
-      iss: text, aud: text, requestDigest: digest, content: bytes, contextDigest: digest, iat: integer, status: integer, provenance: strings,
+      iss: text, aud: text, requestDigest: nonzeroDigest, content: bytes, contextDigest: nonzeroDigest, iat: integer, status: integer, provenance: strings,
     }, {}, true)),
     (response, key, { bounds }) => profileCompact(
       signedResponse.responseSigningInput({ ...response, responderKeyId: key.keyId }, bounds), key, bounds,
@@ -200,7 +200,7 @@ export function signDetachedArtifact(input: DetachedArtifactInput, backend: Purp
   return profileSign("detached_artifact", "artifact_proof", "invalid_report", backend, options, proofOptions,
     opts => {
       const report = fields<DetachedArtifactInput>(input, {
-        ...artifactInvocation, artifactDigest: digest, artifactFormat: text, castArguments: dataObject,
+        ...artifactInvocation, artifactDigest: nonzeroDigest, artifactFormat: text, castArguments: dataObject,
       }, optionalNonce, true);
       if (!v2.decodeGrant(report.grantCompact, opts.bounds).ok && !offlineGrant.decodeGrant(report.grantCompact, opts.bounds).ok) {
         return profileError("invalid_report");
@@ -307,7 +307,7 @@ export function signSessionProof(input: SessionProofInput, backend: PurposeSigni
     opts => {
       const { grantCompact, invocationId, targetUri, nonce, ...intent } = fields<SessionProofInput>(input, {
         ...grantAndInvocation, targetUri: text, nonce: value => text(value) && value.length > 0,
-        workingDirectory: text, roots: Array.isArray, toolServers: Array.isArray, boundsDigest: digest, statementDigest: digest,
+        workingDirectory: text, roots: Array.isArray, toolServers: Array.isArray, boundsDigest: nonzeroDigest, statementDigest: nonzeroDigest,
       });
       if (!v2.decodeGrant(grantCompact, opts.bounds).ok) return profileError("invalid_report");
       if (!sessionBounds.sessionArguments(intent, opts.bounds).ok) return profileError("producer_error");
@@ -340,7 +340,7 @@ export function signSessionProof(input: SessionProofInput, backend: PurposeSigni
 export function signEnforcementAcknowledgment(input: EnforcementAcknowledgmentInput, backend: PurposeSigningBackend, options?: TimedSignOptions): Promise<ProfileSignerResult<SignedEnforcementAcknowledgment>> {
   return profileSign("enforcement_acknowledgment", "enforcement_acknowledgment", "invalid_report", backend, options, timedOptions,
     () => profileOk(fields<EnforcementAcknowledgmentInput>(input, {
-      boundsDigest: digest, statementDigest: digest, invocationId: text, sessionId: text,
+      boundsDigest: nonzeroDigest, statementDigest: nonzeroDigest, invocationId: text, sessionId: text,
       mechanisms: value => Array.isArray(value) && value.every(item => {
         fields<sessionBounds.Mechanism>(item, { member: text, mechanism: text });
         return true;
@@ -354,7 +354,7 @@ export function signEnforcementAcknowledgment(input: EnforcementAcknowledgmentIn
 
 function receiptDigest(value: unknown): boolean {
   return text(value) && value.startsWith("sha-256:") && value.length === 51 &&
-    digest(base64urlDecode(strUtf8(value.slice(8)), 32));
+    nonzeroDigest(base64urlDecode(strUtf8(value.slice(8)), 32));
 }
 
 /**

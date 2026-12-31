@@ -10,7 +10,7 @@ export const bytes = (value: unknown): value is Uint8Array => value instanceof U
 /** @internal */
 export const integer = (value: unknown): value is number => Number.isSafeInteger(value);
 /** @internal */
-export const digest = (value: unknown): value is Uint8Array =>
+export const nonzeroDigest = (value: unknown): value is Uint8Array =>
   bytes(value) && value.length === 32 && new Uint8Array(value).some(byte => byte !== 0);
 /** @internal */
 export const strings = (value: unknown): boolean => Array.isArray(value) && value.every(text);
