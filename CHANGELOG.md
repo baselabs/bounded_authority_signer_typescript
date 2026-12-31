@@ -15,20 +15,13 @@ together and rebuild your TypeScript project.
 
 ### Changed
 
+- The verifier's succession API now takes signed compacts and separate expected contexts.
 - List the protocol profiles this package signs in
   [Compatibility](docs/topics/compatibility.md#protocol-coverage).
-- Remove maintainer procedures from the contributor guide.
-- Group the TypeDoc guides by reader task and collect runtime support and security floors in
+- Group the guides by reader task and collect runtime support and security floors in
   [Compatibility](docs/topics/compatibility.md). Ship the guides and Deno notebooks
   in the package under their new paths.
-
-- The verifier's succession API now takes signed compacts and separate expected contexts.
-- Update Playwright to 1.66.1 and use its matching browser image. Update globals to 17.15.1.
-
-- Report a stage awaiting owner approval as job output `publication=staged` with its
-  SHA-512 instead of failing the publish run; `published-notebooks` runs only when npm serves the
-  inspected bytes.
-- Use `baselabs_bounded_authority_protocol_signer-v<version>` for new releases.
+- Tag releases as `baselabs_bounded_authority_protocol_signer-v<version>`.
   Releases through 2.0.1 keep their existing `v<version>` tags.
 
 ## [2.1.0] (2026-11-28)
