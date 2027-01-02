@@ -7,7 +7,9 @@ category: Package policies
 
 This changelog records package changes for signer users planning an upgrade.
 
-## [Unreleased]
+## [3.2.0] (2027-01-02)
+
+Requires verifier `^3.3.0`. Existing integrations need no code change.
 
 ### Added
 
