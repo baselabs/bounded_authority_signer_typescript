@@ -403,6 +403,18 @@ export async function signV3Grant(input: V3GrantInput, handle: Es256KeyHandle, o
  * A missing or invalid attestation returns `invalid_role_attestation` before signing.
  * @category Grant and proof, major 3
  * @see [Role attestation](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/key-custody.md#require-an-issuer-role-attestation)
+ * @example
+ * <!-- readme-sample: run-dom -->
+ * ```ts
+ * import { signV3AttestedGrant } from "@bounded-authority-protocol/signer";
+ * const refused = await signV3AttestedGrant({} as never, {} as never, {} as never);
+ * if (refused.ok || refused.error !== "invalid_role_attestation") throw new Error("expected refusal");
+ * console.log("signV3AttestedGrant: missing attestation refused");
+ * ```
+ * <!-- readme-output -->
+ * ```text
+ * signV3AttestedGrant: missing attestation refused
+ * ```
  */
 export async function signV3AttestedGrant(
   input: V3GrantInput, handle: Es256KeyHandle, options: V3AttestedGrantOptions,
