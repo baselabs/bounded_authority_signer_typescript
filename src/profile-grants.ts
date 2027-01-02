@@ -97,7 +97,8 @@ function selector(value: unknown, major: 1 | 2): boolean {
   }
 }
 
-const grantFields = (major: 1 | 2) => ({
+/** The field checks of a captured grant. Major 3 takes the major-2 selector kinds. @internal */
+export const grantFields = (major: 1 | 2) => ({
   issuer: text, grantId: text, audiences: strings, issuedAt: integer, notBefore: integer, expiresAt: integer, holderThumbprint: text,
   operations: (value: unknown) => Array.isArray(value) && value.every((op: V2GrantInput["operations"][number]) =>
     dataObject(op) && Reflect.ownKeys(op).every(key => key === "name" || key === "selectors") &&

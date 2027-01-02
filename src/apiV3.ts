@@ -6,7 +6,7 @@
 // (src/es256.ts: sign → low-S normalize → wrong-key verify → assemble).
 import { roleAttestationEs256, type Bounds, type Tagged } from "@bounded-authority-protocol/verifier";
 import type { AnchorCompact, Envelope, GrantCompact, TransitionCompact } from "./api.js";
-import { dataObject } from "./capture.js";
+import { dataObject, fields } from "./capture.js";
 import {
   boundaryAnchorSigningInput,
   grantSigningInput,
@@ -26,6 +26,7 @@ import {
   type AtomicSigningIdentity,
   type SignerResult,
 } from "./handle.js";
+import { grantFields } from "./profile-grants.js";
 import { captureOptions, profileError, type ProfileSignerResult, type RoleAttestationInput } from "./profile-signing.js";
 import { defaultProofId } from "./proof-id.js";
 import { projectedCompactFits } from "./sign.js";
@@ -421,7 +422,7 @@ export async function signV3AttestedGrant(
 ): Promise<ProfileSignerResult<GrantCompact>> {
   let listener: V3SignOpts["onEvent"];
   let captured: ReturnType<typeof captureOptions> = profileError("invalid_grant");
-  let validInput = false;
+  let grant: V3GrantInput | undefined;
   try {
     if (dataObject(options) && Object.hasOwn(options, "onEvent")) {
       const candidate = ownValue(options, "onEvent");
@@ -429,7 +430,12 @@ export async function signV3AttestedGrant(
       listener = candidate as NonNullable<V3SignOpts["onEvent"]>;
     }
     captured = captureOptions(options, ["bounds", "roleAttestation"], "invalid_grant", true, p256Key);
-    if (captured.ok) validInput = validV3Grant(input);
+    if (captured.ok) {
+      // A private copy, taken before the first await: a caller that changes its input while the handle
+      // resolves cannot change what is signed.
+      const copy = fields<V3GrantInput>(input, grantFields(2));
+      if (validV3Grant(copy)) grant = copy;
+    }
   } catch {
     // Invalid caller data is returned as a closed refusal.
   }
@@ -438,11 +444,11 @@ export async function signV3AttestedGrant(
   emit("start");
   let result: ProfileSignerResult<GrantCompact>;
   if (!captured.ok) result = captured;
-  else if (!validInput) result = profileError("invalid_grant");
+  else if (grant === undefined) result = profileError("invalid_grant");
   else {
     const { bounds, roleAttestation } = captured.value;
     try {
-      result = await signVerifiedV3Grant(input, handle, roleAttestation, bounds);
+      result = await signVerifiedV3Grant(grant, handle, roleAttestation, bounds);
     } catch {
       result = profileError("producer_error");
     }

@@ -286,6 +286,29 @@ test("an attested major-3 grant uses one issuer snapshot and preserves the signe
   assert.deepEqual(wrongSigner.calls, ["identity", "sign"]);
 });
 
+test("an attested major-3 grant keeps the values it was called with", async () => {
+  const { input, attest, counted } = v3AttestedFixture();
+  const expected = take(await signV3AttestedGrant(input, counted().handle, { roleAttestation: attest() }));
+  const changing = {
+    ...input, audiences: [...input.audiences],
+    operations: [{ name: operation, selectors: [{ kind: "all" as const }] }],
+  };
+  const { handle } = counted();
+  const result = take(await signV3AttestedGrant(changing, {
+    ...handle,
+    async signingIdentity() {
+      await Promise.resolve();
+      changing.issuer = "https://changed.example";
+      changing.expiresAt = 79;
+      changing.audiences.push("https://changed.example");
+      for (const entry of changing.operations) entry.name = "changed";
+      return handle.signingIdentity?.() ?? assert.fail("the fixture handle has a signing identity");
+    },
+  }, { roleAttestation: attest() }));
+  assert.equal(changing.operations[0]?.name, "changed");
+  assert.deepEqual(result, expected);
+});
+
 test("major-3 attestation refusals request no grant signature", async t => {
   const { input, issuerKey, attest, counted } = v3AttestedFixture();
   const live = attest();
