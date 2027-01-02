@@ -24,6 +24,7 @@ import {
 } from "./handle.js";
 import { defaultProofId } from "./proof-id.js";
 import { selectorsHoldIntegralFloat } from "./selector-value.js";
+import { captureAnchor, captureGrant, captureReport, captureSignOptions, captureTransition } from "./signer-input.js";
 
 /** A telemetry event from a v2 signer, passed to {@link V2SignOpts.onEvent}.
  * @see [Guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/api-overview.md)
@@ -176,8 +177,6 @@ export interface V2TransitionInput {
 }
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
-const isStr = (v: unknown): v is string => typeof v === "string" && v.length > 0;
-const isU8 = (v: unknown, n?: number): v is Uint8Array => v instanceof Uint8Array && (n === undefined || v.length === n);
 
 // The verifier's producer types take mutable arrays; copy the caller's readonly ones.
 /** @internal */
@@ -190,15 +189,6 @@ export function toProducerOperations(operations: readonly V2OperationInput[]): v
       return { kind: sel.kind, path: [...sel.path], value: sel.value };
     }),
   }));
-}
-
-function validateReport(report: V2ReportInput): SignerResult<V2ReportInput> {
-  if (!isU8(report?.grantCompact) || !isStr(report?.operation) || !isStr(report?.method) ||
-      !isStr(report?.targetUri) || !isStr(report?.invocationId) || report?.castArguments === undefined) {
-    return err("invalid_report");
-  }
-  if (report.nonce !== undefined && typeof report.nonce !== "string") return err("invalid_report");
-  return ok(report);
 }
 
 /**
@@ -244,27 +234,29 @@ function validateReport(report: V2ReportInput): SignerResult<V2ReportInput> {
 export async function signV2Report(report: V2ReportInput, handle: KeyHandle, opts: V2SignOpts = {}): Promise<SignerResult<Envelope>> {
   const emit = emitter(opts, "v2_report");
   emit("start");
-  const validated = validateReport(report);
-  if (!validated.ok) { emit("error"); return validated; }
+  const captured = captureReport(report);
+  if (!captured.ok) { emit("error"); return captured; }
+  const own = captured.value;
+  const { bounds, proofId: explicitProofId, issuedAt } = captureSignOptions(opts);
 
   const holderPublicKey = await resolvePublicKey(handle);
   if (holderPublicKey === undefined) { emit("error"); return err("invalid_key_handle"); }
 
-  const proofId = defaultProofId(opts.proofId);
+  const proofId = defaultProofId(explicitProofId);
   if (proofId === undefined) { emit("error"); return err("producer_error"); }
 
   const produced = v2.proofSigningInput({
-    holderPublicKey, proofId, method: report.method, targetUri: report.targetUri,
-    issuedAt: opts.issuedAt ?? nowSeconds(), invocationId: report.invocationId, operation: report.operation,
-    grantCompact: report.grantCompact, castArguments: report.castArguments,
-    ...(report.nonce === undefined ? {} : { nonce: report.nonce }),
-  }, opts.bounds);
+    holderPublicKey, proofId, method: own.method, targetUri: own.targetUri,
+    issuedAt: issuedAt ?? nowSeconds(), invocationId: own.invocationId, operation: own.operation,
+    grantCompact: own.grantCompact, castArguments: own.castArguments,
+    ...(own.nonce === undefined ? {} : { nonce: own.nonce }),
+  }, bounds);
   if (!produced.ok) { emit("error"); return err("producer_error"); }
 
-  const assembled = await signAndAssemble((m) => handle.sign(m), produced.value, holderPublicKey, opts.bounds, assemblers.v2);
+  const assembled = await signAndAssemble((m) => handle.sign(m), produced.value, holderPublicKey, bounds, assemblers.v2);
   if (!assembled.ok) { emit("error"); return assembled; }
   emit("stop");
-  return ok({ grant: report.grantCompact, proof: assembled.value });
+  return ok({ grant: own.grantCompact, proof: assembled.value });
 }
 
 /**
@@ -303,20 +295,20 @@ export async function signV2Report(report: V2ReportInput, handle: KeyHandle, opt
 export async function signV2Anchor(input: V2AnchorInput, handle: KeyHandle, opts: V2SignOpts = {}): Promise<SignerResult<AnchorCompact>> {
   const emit = emitter(opts, "v2_anchor");
   emit("start");
-  if (!isStr(input?.anchorId) || !isStr(input?.chainId) || !Number.isInteger(input?.sequence) || !isU8(input?.chainHash, 32)) {
-    emit("error");
-    return err("invalid_anchor");
-  }
+  const captured = captureAnchor(input);
+  if (!captured.ok) { emit("error"); return captured; }
+  const own = captured.value;
+  const { bounds, anchoredAt } = captureSignOptions(opts);
   const identity = await resolveKeyIdentity(handle);
   if (identity === undefined) { emit("error"); return err("invalid_key_handle"); }
 
   const produced = v2.boundaryAnchorSigningInput({
-    anchorId: input.anchorId, anchoredAt: opts.anchoredAt ?? nowSeconds(), chainId: input.chainId,
-    sequence: input.sequence, chainHash: input.chainHash, keyId: identity.keyId, publicKey: identity.publicKey,
-  }, opts.bounds);
+    anchorId: own.anchorId, anchoredAt: anchoredAt ?? nowSeconds(), chainId: own.chainId,
+    sequence: own.sequence, chainHash: own.chainHash, keyId: identity.keyId, publicKey: identity.publicKey,
+  }, bounds);
   if (!produced.ok) { emit("error"); return err("producer_error"); }
 
-  const assembled = await signAndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, opts.bounds, assemblers.v2);
+  const assembled = await signAndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, bounds, assemblers.v2);
   if (!assembled.ok) { emit("error"); return assembled; }
   emit("stop");
   return ok({ anchor: assembled.value });
@@ -363,21 +355,18 @@ export async function signV2Anchor(input: V2AnchorInput, handle: KeyHandle, opts
 export async function signV2Grant(input: V2GrantInput, handle: KeyHandle, opts: V2SignOpts = {}): Promise<SignerResult<GrantCompact>> {
   const emit = emitter(opts, "v2_grant");
   emit("start");
-  if (!isStr(input?.issuer) || !isStr(input?.grantId) || !Array.isArray(input?.audiences) ||
-      ![input?.issuedAt, input?.notBefore, input?.expiresAt].every(Number.isInteger) ||
-      !isStr(input?.holderThumbprint) || !Array.isArray(input?.operations)) {
-    emit("error");
-    return err("invalid_grant");
-  }
+  const captured = captureGrant(input);
+  if (!captured.ok) { emit("error"); return captured; }
+  const { bounds } = captureSignOptions(opts);
   // Only an issuer-role identity, resolved atomically, may sign a grant. A holder handle
   // (or one without signingIdentity) fails closed BEFORE sign() is called.
   const identity = await resolveIssuerIdentity(handle);
   if (identity === undefined) { emit("error"); return err("invalid_key_handle"); }
 
-  const produced = produceV2Grant(input, identity.keyId, opts.bounds);
+  const produced = produceV2Grant(captured.value, identity.keyId, bounds);
   if (!produced.ok) { emit("error"); return err("producer_error"); }
 
-  const assembled = await signAndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, opts.bounds, assemblers.v2);
+  const assembled = await signAndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, bounds, assemblers.v2);
   if (!assembled.ok) { emit("error"); return assembled; }
   emit("stop");
   return ok({ grant: assembled.value });
@@ -440,22 +429,21 @@ export function produceV2Grant(input: V2GrantInput, keyId: string, bounds?: Boun
 export async function signV2KeyTransition(input: V2TransitionInput, handle: KeyHandle, opts: V2SignOpts = {}): Promise<SignerResult<TransitionCompact>> {
   const emit = emitter(opts, "v2_key_transition");
   emit("start");
-  if (!isStr(input?.transitionId) || !isStr(input?.chainId) || !Number.isInteger(input?.effectiveAt) ||
-      !isStr(input?.nextKeyId) || !isU8(input?.nextPublicKey, 32)) {
-    emit("error");
-    return err("invalid_transition");
-  }
+  const captured = captureTransition(input, 32);
+  if (!captured.ok) { emit("error"); return captured; }
+  const own = captured.value;
+  const { bounds } = captureSignOptions(opts);
   const identity = await resolveKeyIdentity(handle);
   if (identity === undefined) { emit("error"); return err("invalid_key_handle"); }
 
   const produced = v2.keyTransitionSigningInput({
-    transitionId: input.transitionId, chainId: input.chainId, effectiveAt: input.effectiveAt,
+    transitionId: own.transitionId, chainId: own.chainId, effectiveAt: own.effectiveAt,
     currentKeyId: identity.keyId, currentPublicKey: identity.publicKey,
-    nextKeyId: input.nextKeyId, nextPublicKey: input.nextPublicKey,
-  }, opts.bounds);
+    nextKeyId: own.nextKeyId, nextPublicKey: own.nextPublicKey,
+  }, bounds);
   if (!produced.ok) { emit("error"); return err("producer_error"); }
 
-  const assembled = await signAndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, opts.bounds, assemblers.v2);
+  const assembled = await signAndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, bounds, assemblers.v2);
   if (!assembled.ok) { emit("error"); return assembled; }
   emit("stop");
   return ok({ keyTransition: assembled.value });

@@ -30,6 +30,7 @@ import { grantFields } from "./profile-grants.js";
 import { captureOptions, profileError, type ProfileSignerResult, type RoleAttestationInput } from "./profile-signing.js";
 import { defaultProofId } from "./proof-id.js";
 import { projectedCompactFits } from "./sign.js";
+import { captureAnchor, captureGrant, captureReport, captureSignOptions, captureTransition } from "./signer-input.js";
 
 /**
  * The ES256 key-handle contract (contract-major 3): the same caller-owned custody as `KeyHandle`, with
@@ -170,8 +171,6 @@ export interface V3TransitionInput {
 }
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
-const isStr = (v: unknown): v is string => typeof v === "string" && v.length > 0;
-const isU8 = (v: unknown, n?: number): v is Uint8Array => v instanceof Uint8Array && (n === undefined || v.length === n);
 
 // --- handle resolvers: the v1 resolvers (one try, a private copy of the key, a fresh snapshot object)
 // with the suite's 65-byte uncompressed-SEC1 width -----------------------------------------------
@@ -187,15 +186,6 @@ const resolveEs256KeyIdentity = (handle: Es256KeyHandle): Promise<Es256KeyIdenti
 const resolveEs256IssuerIdentity = (handle: Es256KeyHandle): Promise<Es256KeyIdentity | undefined> => resolveIssuerWith(() => handle.signingIdentity?.(), p256Key);
 
 // --- the four signers --------------------------------------------------------
-
-function validateReport(report: V3ReportInput): SignerResult<V3ReportInput> {
-  if (!isU8(report?.grantCompact) || !isStr(report?.operation) || !isStr(report?.method) ||
-      !isStr(report?.targetUri) || !isStr(report?.invocationId) || report?.castArguments === undefined) {
-    return err("invalid_report");
-  }
-  if (report.nonce !== undefined && typeof report.nonce !== "string") return err("invalid_report");
-  return ok(report);
-}
 
 /**
  * Sign a contract-major-3 (ES256) holder proof. The signature is normalized to low-S and verified
@@ -241,29 +231,31 @@ function validateReport(report: V3ReportInput): SignerResult<V3ReportInput> {
 export async function signV3Report(report: V3ReportInput, handle: Es256KeyHandle, opts: V3SignOpts = {}): Promise<SignerResult<Envelope>> {
   const emit = emitter(opts, "v3_report");
   emit("start");
-  const validated = validateReport(report);
-  if (!validated.ok) { emit("error"); return validated; }
+  const captured = captureReport(report);
+  if (!captured.ok) { emit("error"); return captured; }
+  const own = captured.value;
+  const { bounds, proofId: explicitProofId, issuedAt } = captureSignOptions(opts);
 
   const holderPublicKey = await resolveEs256PublicKey(handle);
   if (holderPublicKey === undefined) { emit("error"); return err("invalid_key_handle"); }
 
-  const proofId = defaultProofId(opts.proofId);
+  const proofId = defaultProofId(explicitProofId);
   if (proofId === undefined) { emit("error"); return err("producer_error"); }
 
   const proof = {
-    holderPublicKey, proofId, method: report.method,
-    targetUri: report.targetUri, issuedAt: opts.issuedAt ?? nowSeconds(),
-    invocationId: report.invocationId, operation: report.operation,
-    grantCompact: report.grantCompact, castArguments: report.castArguments,
-    ...(report.nonce === undefined ? {} : { nonce: report.nonce }),
+    holderPublicKey, proofId, method: own.method,
+    targetUri: own.targetUri, issuedAt: issuedAt ?? nowSeconds(),
+    invocationId: own.invocationId, operation: own.operation,
+    grantCompact: own.grantCompact, castArguments: own.castArguments,
+    ...(own.nonce === undefined ? {} : { nonce: own.nonce }),
   };
-  const produced = proofSigningInput(proof, opts.bounds);
+  const produced = proofSigningInput(proof, bounds);
   if (!produced.ok) { emit("error"); return err("producer_error"); }
 
-  const assembled = await signV3AndAssemble((m) => handle.sign(m), produced.value, holderPublicKey, opts.bounds);
+  const assembled = await signV3AndAssemble((m) => handle.sign(m), produced.value, holderPublicKey, bounds);
   if (!assembled.ok) { emit("error"); return assembled; }
   emit("stop");
-  return ok({ grant: report.grantCompact, proof: assembled.value });
+  return ok({ grant: own.grantCompact, proof: assembled.value });
 }
 
 /**
@@ -302,29 +294,23 @@ export async function signV3Report(report: V3ReportInput, handle: Es256KeyHandle
 export async function signV3Anchor(input: V3AnchorInput, handle: Es256KeyHandle, opts: V3SignOpts = {}): Promise<SignerResult<AnchorCompact>> {
   const emit = emitter(opts, "v3_anchor");
   emit("start");
-  if (!isStr(input?.anchorId) || !isStr(input?.chainId) || !Number.isInteger(input?.sequence) || !isU8(input?.chainHash, 32)) {
-    emit("error");
-    return err("invalid_anchor");
-  }
+  const captured = captureAnchor(input);
+  if (!captured.ok) { emit("error"); return captured; }
+  const own = captured.value;
+  const { bounds, anchoredAt } = captureSignOptions(opts);
   const identity = await resolveEs256KeyIdentity(handle);
   if (identity === undefined) { emit("error"); return err("invalid_key_handle"); }
 
   const produced = boundaryAnchorSigningInput({
-    anchorId: input.anchorId, anchoredAt: opts.anchoredAt ?? nowSeconds(), chainId: input.chainId,
-    sequence: input.sequence, chainHash: input.chainHash, keyId: identity.keyId, publicKey: identity.publicKey,
-  }, opts.bounds);
+    anchorId: own.anchorId, anchoredAt: anchoredAt ?? nowSeconds(), chainId: own.chainId,
+    sequence: own.sequence, chainHash: own.chainHash, keyId: identity.keyId, publicKey: identity.publicKey,
+  }, bounds);
   if (!produced.ok) { emit("error"); return err("producer_error"); }
 
-  const assembled = await signV3AndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, opts.bounds);
+  const assembled = await signV3AndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, bounds);
   if (!assembled.ok) { emit("error"); return assembled; }
   emit("stop");
   return ok({ anchor: assembled.value });
-}
-
-function validV3Grant(input: V3GrantInput): boolean {
-  return isStr(input?.issuer) && isStr(input?.grantId) && Array.isArray(input?.audiences) &&
-    [input?.issuedAt, input?.notBefore, input?.expiresAt].every(Number.isInteger) &&
-    isStr(input?.holderThumbprint) && Array.isArray(input?.operations);
 }
 
 function produceV3Grant(input: V3GrantInput, keyId: string, bounds?: Bounds) {
@@ -376,20 +362,19 @@ function produceV3Grant(input: V3GrantInput, keyId: string, bounds?: Bounds) {
 export async function signV3Grant(input: V3GrantInput, handle: Es256KeyHandle, opts: V3SignOpts = {}): Promise<SignerResult<GrantCompact>> {
   const emit = emitter(opts, "v3_grant");
   emit("start");
-  if (!validV3Grant(input)) {
-    emit("error");
-    return err("invalid_grant");
-  }
+  const captured = captureGrant(input);
+  if (!captured.ok) { emit("error"); return captured; }
+  const { bounds } = captureSignOptions(opts);
   // The issuer-role gate (ES256 form): only an issuer-role identity (resolved
   // atomically) may sign a grant. A holder handle fails closed BEFORE
   // sign() is ever called.
   const identity = await resolveEs256IssuerIdentity(handle);
   if (identity === undefined) { emit("error"); return err("invalid_key_handle"); }
 
-  const produced = produceV3Grant(input, identity.keyId, opts.bounds);
+  const produced = produceV3Grant(captured.value, identity.keyId, bounds);
   if (!produced.ok) { emit("error"); return err("producer_error"); }
 
-  const assembled = await signV3AndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, opts.bounds);
+  const assembled = await signV3AndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, bounds);
   if (!assembled.ok) { emit("error"); return assembled; }
   emit("stop");
   return ok({ grant: assembled.value });
@@ -431,10 +416,8 @@ export async function signV3AttestedGrant(
     }
     captured = captureOptions(options, ["bounds", "roleAttestation"], "invalid_grant", true, p256Key);
     if (captured.ok) {
-      // A private copy, taken before the first await: a caller that changes its input while the handle
-      // resolves cannot change what is signed.
-      const copy = fields<V3GrantInput>(input, grantFields(2));
-      if (validV3Grant(copy)) grant = copy;
+      const own = captureGrant(fields<V3GrantInput>(input, grantFields(2)));
+      if (own.ok) grant = own.value;
     }
   } catch {
     // Invalid caller data is returned as a closed refusal.
@@ -517,22 +500,21 @@ async function signVerifiedV3Grant(
 export async function signV3KeyTransition(input: V3TransitionInput, handle: Es256KeyHandle, opts: V3SignOpts = {}): Promise<SignerResult<TransitionCompact>> {
   const emit = emitter(opts, "v3_key_transition");
   emit("start");
-  if (!isStr(input?.transitionId) || !isStr(input?.chainId) || !Number.isInteger(input?.effectiveAt) ||
-      !isStr(input?.nextKeyId) || !isU8(input?.nextPublicKey, 65)) {
-    emit("error");
-    return err("invalid_transition");
-  }
+  const captured = captureTransition(input, 65);
+  if (!captured.ok) { emit("error"); return captured; }
+  const own = captured.value;
+  const { bounds } = captureSignOptions(opts);
   const identity = await resolveEs256KeyIdentity(handle);
   if (identity === undefined) { emit("error"); return err("invalid_key_handle"); }
 
   const produced = keyTransitionSigningInput({
-    transitionId: input.transitionId, chainId: input.chainId, effectiveAt: input.effectiveAt,
+    transitionId: own.transitionId, chainId: own.chainId, effectiveAt: own.effectiveAt,
     currentKeyId: identity.keyId, currentPublicKey: identity.publicKey,
-    nextKeyId: input.nextKeyId, nextPublicKey: input.nextPublicKey,
-  }, opts.bounds);
+    nextKeyId: own.nextKeyId, nextPublicKey: own.nextPublicKey,
+  }, bounds);
   if (!produced.ok) { emit("error"); return err("producer_error"); }
 
-  const assembled = await signV3AndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, opts.bounds);
+  const assembled = await signV3AndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, bounds);
   if (!assembled.ok) { emit("error"); return assembled; }
   emit("stop");
   return ok({ keyTransition: assembled.value });
