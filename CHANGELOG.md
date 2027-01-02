@@ -16,6 +16,14 @@ Requires verifier `^3.3.0`. Existing integrations need no code change.
 - Use `signV3AttestedGrant` to require an ES256 issuer-role attestation before signing a
   major-3 grant.
 
+### Fixed
+
+- Security: sign the input as it was when you called the signer. In earlier releases, code in your
+  process that changed a grant, report, anchor, key transition or options object while the key
+  handle was answering could change what was signed. This affects `signGrant`, `signReport`,
+  `signAnchor` and `signKeyTransition`, their `V2` and `V3` forms, and `signLocalLoopbackReport`.
+  The returned `grant` is now a copy of the bytes you passed.
+
 ### Deprecated
 
 - Use the dedicated approval signers for `bap-action-approval/1`. Signer 4.0.0 will refuse

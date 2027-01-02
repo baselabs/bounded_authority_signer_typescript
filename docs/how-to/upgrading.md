@@ -59,3 +59,12 @@ For those signers, configure a versioned `PurposeSigningBackend` and handle
 Switch to `signAttestedGrant`, `signV2AttestedGrant` or `signV3AttestedGrant` for the major
 you sign. Pass the [attestation and trusted attestor](../topics/key-custody.md#require-an-issuer-role-attestation)
 and handle `invalid_role_attestation`.
+
+## Input copies in 3.2
+
+The grant, report, anchor and key transition signers copy their input and options before they ask the
+key handle for a key. Two results differ from 3.1:
+
+- Nested data that is malformed or refers to itself returns `producer_error` before any key handle
+  call. Earlier releases asked the handle first.
+- A report signer returns a copy of `grantCompact` in `grant`. Compare the bytes, not the array objects.

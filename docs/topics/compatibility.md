@@ -47,6 +47,7 @@ See the [signing API overview](api-overview.md) for each entry point and its gui
 |---|---|---|
 | Before 0.4.0 | 0.4.0 | These npm releases are deprecated. See [GHSA-wxxg-7cx6-m8qj](https://github.com/baselabs/bounded_authority_signer_typescript/security/advisories/GHSA-wxxg-7cx6-m8qj) for small-order and noncanonical Ed25519 keys. |
 | Before 2.0.0 | 2.0.0 | A grant can contain an integral selector value encoded as a float. The verifier reads it as an integer. Affected releases stay installable. Protocol [erratum 6](https://github.com/baselabs/bounded_authority_protocol/blob/main/documentation/topics/project/errata.md) records the soundness repair. |
+| Before 3.2.0 | 3.2.0 | The grant, report, anchor and key transition signers read their input again after the key handle answered. Code in the same process that changed the input in between could change what was signed. |
 
 Move earlier integrations to the current line using the [upgrading guide](../how-to/upgrading.md).
 
