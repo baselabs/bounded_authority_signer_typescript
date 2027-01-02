@@ -38,14 +38,14 @@ const CONSUMER_TS = `
 import {
   signReport, signLocalLoopbackReport, signAnchor, signGrant, signKeyTransition,
   signV2Report, signV2Anchor, signV2Grant, signV2KeyTransition,
-  signV3Report, signV3Anchor, signV3Grant, signV3KeyTransition,
+  signV3Report, signV3Anchor, signV3Grant, signV3AttestedGrant, signV3KeyTransition,
   signContentAssertion, signEs256ContentAssertion, signActionApproval, signEs256ActionApproval,
   type SigningBackend, type ContentAssertionInput, type ActionApprovalInput,
   signOfflineGrant, signDelegatedGrant, signBudgetAssertion, signBudgetWindow, signSignedResponse,
   signDetachedArtifact, signQueryProjection, signPermissionAnswer, signSessionProof, signEnforcementAcknowledgment,
   signTerminalReceipt, signAttestedGrant, signV2AttestedGrant, checkReportGrant, signingPurpose, ed25519PurposeBackend,
   type ProfileSignerResult, type ProfileSignerErrorCode, type PurposeSigningBackend, type PurposeKeySnapshot,
-  type SigningPurpose, type AttestedGrantOptions, type WebCryptoPurposeOptions,
+  type SigningPurpose, type AttestedGrantOptions, type V3AttestedGrantOptions, type GrantCompact, type WebCryptoPurposeOptions,
   type KeyHandle, type Es256KeyHandle, type SignerResult, type Envelope, type ReportInput, type GrantInput,
   type V2GrantInput, type V2SelectorInput, type V3GrantInput, type SignerErrorCode,
   ed25519KeyHandle, es256KeyHandle, type WebCryptoKeyLike, type WebCryptoKeyPairLike, type WebCryptoHandleOptions,
@@ -57,6 +57,11 @@ export async function uses(r: ReportInput, g: GrantInput, g2: V2GrantInput, g3: 
   const a: SignerResult<Envelope> = await signReport(r, handle);
   await Promise.all([signLocalLoopbackReport(r, handle), signGrant(g, handle), signV2Grant(g2, handle), signV3Grant(g3, ecHandle), signV2Report(r, handle), signV3Report(r, ecHandle)]);
   return a.ok ? a.value : a.error;
+}
+export function es256Attested(input: V3GrantInput, opts: V3AttestedGrantOptions): Promise<ProfileSignerResult<GrantCompact>> {
+  // @ts-expect-error The ES256 attested signer requires a roleAttestation option.
+  void signV3AttestedGrant(input, ecHandle, {});
+  return signV3AttestedGrant(input, ecHandle, opts);
 }
 export async function content(input: ContentAssertionInput, approval: ActionApprovalInput, backend: SigningBackend) {
   return Promise.all([

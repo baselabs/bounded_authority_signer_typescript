@@ -7,6 +7,9 @@ category: Topics
 
 Use this example to sign and verify grants with P-256 keys and the ES256 suite.
 
+Use `signV3AttestedGrant` if the issuer must supply a
+[role attestation](key-custody.md#require-an-issuer-role-attestation) before signing.
+
 The v3 signers sign the `BAP3-ES256-SHA256` suite: `alg: "ES256"` headers, payload `v: 3`, the
 `BAP3-*` separators, the EC proof key `{"crv":"P-256","kty":"EC","x":…,"y":…}` with its RFC 7638
 thumbprint as `cnf.jkt`, the five selector kinds, 65-byte uncompressed public keys and 64-byte raw

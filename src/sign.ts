@@ -7,6 +7,7 @@
 // not verify against the resolved public key is signing_failed, never a silent
 // false-success deferred to the verifier downstream.
 import {
+  MAXIMA,
   assembleCompact,
   assembleLocalLoopbackHttpCompact,
   v2,
@@ -58,6 +59,18 @@ const major2: Assembler = (input, signature, bounds) => v2.assembleCompact(input
 
 /** @internal */
 export const assemblers = { standard, loopback, v2: major2 } as const;
+
+/** Check the segment and compact bounds with the full encoded signature width. @internal */
+export function projectedCompactFits(input: Pick<SigningInput, "protectedSegment" | "payloadSegment">, bounds?: Bounds): boolean {
+  const { protectedSegment, payloadSegment } = input;
+  const signatureSegment = Math.ceil(MAXIMA.signature_bytes * 4 / 3);
+  const encodedLimit = bounds?.overrides.get("encoded_segment_bytes") ?? MAXIMA.encoded_segment_bytes;
+  const decodedLimit = bounds?.overrides.get("decoded_segment_bytes") ?? MAXIMA.decoded_segment_bytes;
+  const compactLimit = bounds?.overrides.get("compact_bytes") ?? MAXIMA.compact_bytes;
+  const largestSegment = Math.max(protectedSegment.length, payloadSegment.length, signatureSegment);
+  return largestSegment <= encodedLimit && Math.floor(largestSegment * 3 / 4) <= decodedLimit &&
+    protectedSegment.length + payloadSegment.length + signatureSegment + 2 <= compactLimit;
+}
 
 /** @internal */
 export async function signAndAssemble(

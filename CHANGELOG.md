@@ -7,6 +7,18 @@ category: Package policies
 
 This changelog records package changes for signer users planning an upgrade.
 
+## [Unreleased]
+
+### Added
+
+- Use `signV3AttestedGrant` to require an ES256 issuer-role attestation before signing a
+  major-3 grant.
+
+### Deprecated
+
+- Use the dedicated approval signers for `bap-action-approval/1`. Signer 4.0.0 will refuse
+  this profile in the generic content assertion signers.
+
 ## [3.1.0] (2026-12-31)
 
 Requires verifier `^3.1.0`.

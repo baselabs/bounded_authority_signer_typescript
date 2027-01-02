@@ -1,11 +1,12 @@
-// The four contract-major-3 companion signers mirror the
+// The contract-major-3 companion signers mirror the
 // v1 five-function surface (the local-loopback profile is contract-major-1
 // bound and has no v3 form). Same structure as api.ts: validate the input →
 // resolve the handle's identity atomically → compose through the v3 producers
 // (src/v3.ts, the in-repo producing profile) → sign through the ES256 tail
 // (src/es256.ts: sign → low-S normalize → wrong-key verify → assemble).
-import type { Bounds, Tagged } from "@bounded-authority-protocol/verifier";
+import { roleAttestationEs256, type Bounds, type Tagged } from "@bounded-authority-protocol/verifier";
 import type { AnchorCompact, Envelope, GrantCompact, TransitionCompact } from "./api.js";
+import { dataObject } from "./capture.js";
 import {
   boundaryAnchorSigningInput,
   grantSigningInput,
@@ -18,13 +19,16 @@ import {
   emitter,
   err,
   ok,
+  ownValue,
   resolveIdentityWith,
   resolveIssuerWith,
   resolveKeyWith,
   type AtomicSigningIdentity,
   type SignerResult,
 } from "./handle.js";
+import { captureOptions, profileError, type ProfileSignerResult, type RoleAttestationInput } from "./profile-signing.js";
 import { defaultProofId } from "./proof-id.js";
+import { projectedCompactFits } from "./sign.js";
 
 /**
  * The ES256 key-handle contract (contract-major 3): the same caller-owned custody as `KeyHandle`, with
@@ -81,6 +85,15 @@ export interface V3SignOpts {
   readonly anchoredAt?: number;
   /** Called with a start event and then a stop or error event. A listener that throws is ignored. */
   readonly onEvent?: (event: V3SignerEvent) => void;
+}
+
+/**
+ * Options for signing a major-3 grant with a required issuer-role attestation.
+ * @category Signing options
+ */
+export interface V3AttestedGrantOptions extends Pick<V3SignOpts, "bounds" | "onEvent"> {
+  /** A `bap-role-attestation-es256/1` compact and its trusted P-256 attestor. */
+  readonly roleAttestation: RoleAttestationInput;
 }
 
 /** The request a v3 holder proof binds (`signV3Report`); the fields mean what they mean in `ReportInput`.
@@ -307,8 +320,25 @@ export async function signV3Anchor(input: V3AnchorInput, handle: Es256KeyHandle,
   return ok({ anchor: assembled.value });
 }
 
+function validV3Grant(input: V3GrantInput): boolean {
+  return isStr(input?.issuer) && isStr(input?.grantId) && Array.isArray(input?.audiences) &&
+    [input?.issuedAt, input?.notBefore, input?.expiresAt].every(Number.isInteger) &&
+    isStr(input?.holderThumbprint) && Array.isArray(input?.operations);
+}
+
+function produceV3Grant(input: V3GrantInput, keyId: string, bounds?: Bounds) {
+  return grantSigningInput({
+    keyId, issuer: input.issuer, grantId: input.grantId, audiences: [...input.audiences],
+    issuedAt: input.issuedAt, notBefore: input.notBefore, expiresAt: input.expiresAt,
+    holderThumbprint: input.holderThumbprint, operations: [...input.operations],
+  }, bounds);
+}
+
 /**
  * Sign a contract-major-3 (ES256) capability grant. Issuer-only: the issuer-role gate of `signGrant` applies.
+ *
+ * The `roleAttestation` option has no effect here. Use {@link signV3AttestedGrant} to require
+ * an issuer-role attestation. Signer 4.0.0 will refuse the option here.
  *
  * @returns `{ ok: true, value: { grant } }`, or `invalid_grant`, `invalid_key_handle`, `producer_error` or `signing_failed`.
  * @category Grant and proof, major 3
@@ -345,9 +375,7 @@ export async function signV3Anchor(input: V3AnchorInput, handle: Es256KeyHandle,
 export async function signV3Grant(input: V3GrantInput, handle: Es256KeyHandle, opts: V3SignOpts = {}): Promise<SignerResult<GrantCompact>> {
   const emit = emitter(opts, "v3_grant");
   emit("start");
-  if (!isStr(input?.issuer) || !isStr(input?.grantId) || !Array.isArray(input?.audiences) ||
-      ![input?.issuedAt, input?.notBefore, input?.expiresAt].every(Number.isInteger) ||
-      !isStr(input?.holderThumbprint) || !Array.isArray(input?.operations)) {
+  if (!validV3Grant(input)) {
     emit("error");
     return err("invalid_grant");
   }
@@ -357,17 +385,79 @@ export async function signV3Grant(input: V3GrantInput, handle: Es256KeyHandle, o
   const identity = await resolveEs256IssuerIdentity(handle);
   if (identity === undefined) { emit("error"); return err("invalid_key_handle"); }
 
-  const produced = grantSigningInput({
-    keyId: identity.keyId, issuer: input.issuer, grantId: input.grantId, audiences: [...input.audiences],
-    issuedAt: input.issuedAt, notBefore: input.notBefore, expiresAt: input.expiresAt,
-    holderThumbprint: input.holderThumbprint, operations: [...input.operations],
-  }, opts.bounds);
+  const produced = produceV3Grant(input, identity.keyId, opts.bounds);
   if (!produced.ok) { emit("error"); return err("producer_error"); }
 
   const assembled = await signV3AndAssemble((m) => handle.sign(m), produced.value, identity.publicKey, opts.bounds);
   if (!assembled.ok) { emit("error"); return assembled; }
   emit("stop");
   return ok({ grant: assembled.value });
+}
+
+/**
+ * Sign a contract-major-3 grant after verifying an ES256 issuer-role attestation.
+ * The attestation must bind the key ID and public key from `handle.signingIdentity()`
+ * to the issuer role at the evaluation time. Custody must also report the issuer role.
+ *
+ * @returns The same grant compact as {@link signV3Grant} for the same signature.
+ * A missing or invalid attestation returns `invalid_role_attestation` before signing.
+ * @category Grant and proof, major 3
+ * @see [Role attestation](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/key-custody.md#require-an-issuer-role-attestation)
+ */
+export async function signV3AttestedGrant(
+  input: V3GrantInput, handle: Es256KeyHandle, options: V3AttestedGrantOptions,
+): Promise<ProfileSignerResult<GrantCompact>> {
+  let listener: V3SignOpts["onEvent"];
+  let captured: ReturnType<typeof captureOptions> = profileError("invalid_grant");
+  let validInput = false;
+  try {
+    if (dataObject(options) && Object.hasOwn(options, "onEvent")) {
+      const candidate = ownValue(options, "onEvent");
+      if (typeof candidate !== "function") throw new TypeError("invalid listener");
+      listener = candidate as NonNullable<V3SignOpts["onEvent"]>;
+    }
+    captured = captureOptions(options, ["bounds", "roleAttestation"], "invalid_grant", true, p256Key);
+    if (captured.ok) validInput = validV3Grant(input);
+  } catch {
+    // Invalid caller data is returned as a closed refusal.
+  }
+
+  const emit = emitter({ onEvent: listener }, "v3_grant");
+  emit("start");
+  let result: ProfileSignerResult<GrantCompact>;
+  if (!captured.ok) result = captured;
+  else if (!validInput) result = profileError("invalid_grant");
+  else {
+    const { bounds, roleAttestation } = captured.value;
+    try {
+      result = await signVerifiedV3Grant(input, handle, roleAttestation, bounds);
+    } catch {
+      result = profileError("producer_error");
+    }
+  }
+  emit(result.ok ? "stop" : "error");
+  return result;
+}
+
+async function signVerifiedV3Grant(
+  grant: V3GrantInput, handle: Es256KeyHandle,
+  attestation: (RoleAttestationInput & { readonly now: number }) | undefined, bounds: Bounds | undefined,
+): Promise<ProfileSignerResult<GrantCompact>> {
+  if (attestation === undefined) return profileError("invalid_role_attestation");
+  const identity = await resolveEs256IssuerIdentity(handle);
+  if (identity === undefined) return profileError("invalid_key_handle");
+
+  const verified = roleAttestationEs256.verifyAttestation(attestation.compact, {
+    attestor: attestation.attestor, subjectKeyId: identity.keyId, subjectPublicKey: identity.publicKey, now: attestation.now,
+    ...(bounds === undefined ? {} : { bounds }),
+  });
+  if (!verified.ok || verified.value.role !== "issuer") return profileError("invalid_role_attestation");
+
+  const produced = produceV3Grant(grant, identity.keyId, bounds);
+  if (!produced.ok || !projectedCompactFits(produced.value, bounds)) return profileError("producer_error");
+
+  const assembled = await signV3AndAssemble(message => handle.sign(message), produced.value, identity.publicKey, bounds);
+  return assembled.ok ? ok({ grant: assembled.value }) : assembled;
 }
 
 /**

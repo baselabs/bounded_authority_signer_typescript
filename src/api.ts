@@ -374,6 +374,9 @@ export async function signAnchor(input: AnchorInput, handle: KeyHandle, opts: Si
  * Reads `handle.signingIdentity()` once; unless its own `role` is `"issuer"` the result is
  * `invalid_key_handle` and `sign()` is never called (the issuer-role gate).
  *
+ * The `roleAttestation` option has no effect here. Use `signAttestedGrant` to require
+ * an issuer-role attestation. Signer 4.0.0 will refuse the option here.
+ *
  * @returns `{ ok: true, value: { grant } }`, or `invalid_grant`, `invalid_key_handle`,
  *   `producer_error` (for example no operations, no audiences, or `expiresAt` not after `notBefore`)
  *   or `signing_failed`.

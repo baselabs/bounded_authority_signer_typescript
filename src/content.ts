@@ -204,6 +204,9 @@ async function approval(
 /**
  * Sign and self-verify an Ed25519 content assertion using the captured custody key.
  *
+ * Use {@link signActionApproval} for the reserved `bap-action-approval/1` profile.
+ * Signer 4.0.0 will refuse that profile here with `producer_error` before resolving custody.
+ *
  * @category Content assertions
  * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/content-signing.md#sign-a-catalog-assertion)
  * @example
@@ -237,6 +240,9 @@ export function signContentAssertion(input: ContentAssertionInput, backend: Sign
 
 /**
  * Sign and self-verify an ES256 content assertion using the captured custody key.
+ *
+ * Use {@link signEs256ActionApproval} for the reserved `bap-action-approval/1` profile.
+ * Signer 4.0.0 will refuse that profile here with `producer_error` before resolving custody.
  *
  * @category Content assertions
  * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/how-to/content-signing.md#sign-a-catalog-assertion)

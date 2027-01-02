@@ -25,12 +25,13 @@ export type {
 export {
   signV3Report,
   signV3Anchor,
+  signV3AttestedGrant,
   signV3Grant,
   signV3KeyTransition,
 } from "./apiV3.js";
 export type {
   V3ReportInput, V3AnchorInput, V3GrantInput, V3TransitionInput, V3SignOpts, V3SignerEvent,
-  Es256KeyHandle,
+  Es256KeyHandle, V3AttestedGrantOptions,
 } from "./apiV3.js";
 // The operation and selector types of V3GrantInput (the v1 ones are the verifier package's OperationInput
 // and SelectorInput; the v2 ones are V2OperationInput and V2SelectorInput above).

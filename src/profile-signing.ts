@@ -1,12 +1,12 @@
-import { MAXIMA, roleAttestation, type Bounds, type Result, type SigningInput } from "@bounded-authority-protocol/verifier";
+import { roleAttestation, type Bounds, type Result, type SigningInput } from "@bounded-authority-protocol/verifier";
 import { bytes, dataObject, fields, integer, nowSeconds, ownBounds, text } from "./capture.js";
-import { ed25519Key, emitter, ownValue, type SignerErrorCode } from "./handle.js";
-import { signAndAssemble, type Assembler } from "./sign.js";
+import { ed25519Key, emitter, ownValue, type KeyCheck, type SignerErrorCode } from "./handle.js";
+import { projectedCompactFits, signAndAssemble, type Assembler } from "./sign.js";
 import { resolvePurpose, type PurposeSigningBackend } from "./versioned-key.js";
 import type { SigningPurpose } from "./purpose.js";
 
 /**
- * Closed refusal codes for the purpose-scoped signers and report preflight.
+ * Closed refusal codes for the profile signers and report preflight.
  * @category Signing results
  */
 export type ProfileSignerErrorCode = SignerErrorCode |
@@ -130,15 +130,18 @@ interface CapturedOptions {
   readonly roleAttestation?: CheckedAttestation;
 }
 
-function captureAttestation(raw: unknown): CheckedAttestation {
+function captureAttestation(raw: unknown, checkKey: KeyCheck): CheckedAttestation {
   const role = fields<RoleAttestationInput>(raw, { compact: bytes, attestor: dataObject }, { now: integer });
   const attestor = fields<roleAttestation.AttestorKey>(role.attestor, {
-    keyId: value => text(value) && value.length > 0, publicKey: value => bytes(value) && ed25519Key(value), validFrom: integer, validBefore: value => value === null || integer(value),
+    keyId: value => text(value) && value.length > 0, publicKey: value => bytes(value) && checkKey(value), validFrom: integer, validBefore: value => value === null || integer(value),
   });
   return { compact: role.compact, attestor, now: role.now ?? nowSeconds() };
 }
 
-function captureOptions(raw: unknown, names: readonly Option[], error: ProfileSignerErrorCode, requireRole: boolean): ProfileSignerResult<CapturedOptions> {
+/** @internal */
+export function captureOptions(
+  raw: unknown, names: readonly Option[], error: ProfileSignerErrorCode, requireRole: boolean, checkKey: KeyCheck = ed25519Key,
+): ProfileSignerResult<CapturedOptions> {
   if (raw === undefined) return requireRole ? profileError("invalid_role_attestation") : profileOk({ issuedAt: nowSeconds() });
   if (!dataObject(raw) || Reflect.ownKeys(raw).some(k => k !== "onEvent" && !names.some(name => name === k))) return profileError(error);
   const bounds = Object.hasOwn(raw, "bounds") ? ownBounds(ownValue(raw, "bounds")) : undefined;
@@ -149,7 +152,7 @@ function captureOptions(raw: unknown, names: readonly Option[], error: ProfileSi
   let attestation: CheckedAttestation | undefined;
   if (requireRole || Object.hasOwn(raw, "roleAttestation")) {
     try {
-      attestation = captureAttestation(ownValue(raw, "roleAttestation"));
+      attestation = captureAttestation(ownValue(raw, "roleAttestation"), checkKey);
     } catch {
       return profileError("invalid_role_attestation");
     }
@@ -220,17 +223,9 @@ export async function profileCompact<T>(
   produced: Result<SigningInput>, key: ResolvedPurposeKey, bounds: Bounds | undefined,
   assemble: Assembler, value: (compact: Uint8Array) => T,
 ): Promise<ProfileSignerResult<T>> {
-  if (!produced.ok) return profileError("producer_error");
   // The legacy grant producers defer compact-size checks to their assemblers.
   // Refuse an impossible compact before asking the custodian for a signature.
-  const { protectedSegment, payloadSegment } = produced.value;
-  const signatureSegment = Math.ceil(MAXIMA.signature_bytes * 4 / 3);
-  const encodedLimit = bounds?.overrides.get("encoded_segment_bytes") ?? MAXIMA.encoded_segment_bytes;
-  const decodedLimit = bounds?.overrides.get("decoded_segment_bytes") ?? MAXIMA.decoded_segment_bytes;
-  const compactLimit = bounds?.overrides.get("compact_bytes") ?? MAXIMA.compact_bytes;
-  const largestSegment = Math.max(protectedSegment.length, payloadSegment.length, signatureSegment);
-  if (largestSegment > encodedLimit || Math.floor(largestSegment * 3 / 4) > decodedLimit ||
-      protectedSegment.length + payloadSegment.length + signatureSegment + 2 > compactLimit) return profileError("producer_error");
+  if (!produced.ok || !projectedCompactFits(produced.value, bounds)) return profileError("producer_error");
   const result = await signAndAssemble(message => key.sign(message), produced.value, key.publicKey, bounds, assemble);
   return result.ok ? profileOk(value(result.value)) : result;
 }

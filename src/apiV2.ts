@@ -325,6 +325,9 @@ export async function signV2Anchor(input: V2AnchorInput, handle: KeyHandle, opts
 /**
  * Sign a contract-major-2 capability grant. Issuer-only: the issuer-role gate of `signGrant` applies.
  *
+ * The `roleAttestation` option has no effect here. Use `signV2AttestedGrant` to require
+ * an issuer-role attestation. Signer 4.0.0 will refuse the option here.
+ *
  * @returns `{ ok: true, value: { grant } }`, or `invalid_grant`, `invalid_key_handle`, `producer_error` or `signing_failed`.
  * @category Grant and proof, major 2
  * @see [Integrator guide](https://github.com/baselabs/bounded_authority_signer_typescript/blob/main/docs/topics/contract-major-2.md)

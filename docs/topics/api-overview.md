@@ -14,6 +14,7 @@ defines the signatures, option defaults, types and return values.
 | Artifact | Contract major 1 | Contract major 2 | Contract major 3 | Integration guide |
 |---|---|---|---|---|
 | Grant | `signGrant` | `signV2Grant` | `signV3Grant` | [Choose a contract major](contract-majors.md) |
+| Attested issuer grant | `signAttestedGrant` | `signV2AttestedGrant` | `signV3AttestedGrant` | [Require an issuer-role attestation](key-custody.md#require-an-issuer-role-attestation) |
 | Request proof | `signReport` | `signV2Report` | `signV3Report` | [Sign and verify a request](../tutorials/getting-started.md) |
 | Proof for a loopback listener | `signLocalLoopbackReport` | | | [Sign for a local app](../how-to/local-loopback.md) |
 | Boundary anchor | `signAnchor` | `signV2Anchor` | `signV3Anchor` | [Anchor and rotate a chain](../how-to/rotate-keys.md) |
@@ -32,7 +33,6 @@ See [content signing](../how-to/content-signing.md) for both suites.
 | Detached file or tool call, query or HTTP response | `signDetachedArtifact`, `signQueryProjection`, `signSignedResponse` | [Files, queries and responses](../how-to/files-queries-responses.md) |
 | Permission answer and session proof | `signPermissionAnswer`, `signSessionProof` | [Agent sessions](../how-to/agent-sessions.md) |
 | Enforcement acknowledgment and terminal entry | `signEnforcementAcknowledgment`, `signTerminalReceipt` | [Agent sessions](../how-to/agent-sessions.md) |
-| Attested issuer grant | `signAttestedGrant`, `signV2AttestedGrant` | [Role attestation](key-custody.md#require-an-issuer-role-attestation) |
 | Report coverage preflight | `checkReportGrant` | [Check grant coverage](../tutorials/getting-started.md#check-grant-coverage-before-signing) |
 | Purpose-scoped key custody | `ed25519PurposeBackend`, `signingPurpose` | [Purpose-scoped custody](key-custody.md#purpose-scoped-custody) |
 

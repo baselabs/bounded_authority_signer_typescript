@@ -109,11 +109,21 @@ Retained version verified. Retired version refused.
 
 ## Require an issuer-role attestation
 
-Use `signAttestedGrant` for major 1 or `signV2AttestedGrant` for major 2. Both require
-`roleAttestation: { compact, attestor, now? }`. The offline grant and both budget signers
-accept the same option. The attestor must be independently trusted. The signer checks that
-the attestation names the captured key ID and public key, covers the evaluation time and
-attests the `issuer` role. Major 3 has no attested signing form.
+Use `signAttestedGrant` for major 1, `signV2AttestedGrant` for major 2, or
+`signV3AttestedGrant` for major 3. All three require `roleAttestation: { compact, attestor, now? }`.
+Choose the trusted attestor and supply its public key and validity window. The signer checks
+that the attestation names the captured key ID and public key, covers the evaluation time and
+attests the `issuer` role. `now` defaults to the current Unix time in seconds.
+
+For major 3, pass an `Es256KeyHandle` whose `signingIdentity()` returns the issuer role, key ID
+and P-256 public key together. Supply a `bap-role-attestation-es256/1` compact and a P-256
+attestor. The verifier exposes this profile through `roleAttestationEs256`.
+
+The `roleAttestation` option has no effect in `signGrant`, `signV2Grant` or `signV3Grant`.
+Signer 4.0.0 will refuse the option in those functions. The Ed25519 offline grant and both
+budget signers also accept an optional attestation.
+
+This example uses Ed25519 for majors 1 and 2.
 
 <!-- readme-sample: run-dom -->
 ```ts

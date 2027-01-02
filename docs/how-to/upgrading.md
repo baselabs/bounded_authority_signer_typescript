@@ -52,6 +52,10 @@ legacy deep import refused; weak key refused; replacement key signs
 Use the [signing API overview](../topics/api-overview.md#ed25519-profiles) to select a profile.
 For those signers, configure a versioned `PurposeSigningBackend` and handle
 `ProfileSignerErrorCode` exhaustively. Existing signer calls continue to return
-`SignerErrorCode`. Switch to `signAttestedGrant` or `signV2AttestedGrant` when issuance
-requires an attestation, and call `checkReportGrant` before proof signing when you want local
-coverage checks.
+`SignerErrorCode`. Call `checkReportGrant` before proof signing to check grant coverage.
+
+## Require an issuer-role attestation
+
+Switch to `signAttestedGrant`, `signV2AttestedGrant` or `signV3AttestedGrant` for the major
+you sign. Pass the [attestation and trusted attestor](../topics/key-custody.md#require-an-issuer-role-attestation)
+and handle `invalid_role_attestation`.
